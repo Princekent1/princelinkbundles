@@ -1,4 +1,23 @@
-// DataMart developer API client.
+export async function checkTransaction(reference: string): Promise<any> {
+  try {
+    const headers: Record<string, string> = {
+      "X-API-Key": process.env.DATAMART_API_KEY || "",
+      Accept: "application/json",
+    };
+    if (process.env.DATAMART_API_SECRET) {
+      headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+    }
+    const res = await fetch(
+      `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
+      { headers, cache: "no-store" }
+    );
+    const json = await res.json().catch(() => null);
+    if (!res.ok) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}// DataMart developer API client.
 // Docs: POST https://api.datamartgh.shop/api/developer/purchase
 // Auth: X-API-Key header (DATAMART_API_KEY). Some accounts also
 // require X-API-Secret (DATAMART_API_SECRET) — sent only if set.
