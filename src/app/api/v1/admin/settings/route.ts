@@ -2,11 +2,11 @@ import { createErrorResponse } from "@/lib/errors";
 import { getAuthUser } from "@/lib/get-auth-user";
 import { SettingsModel } from "@/lib/models/settings";
 import connectMongo from "@/lib/mongo";
-import { checkBalance } from "@/lib/jaybart";
+import { checkBalance as checkJaybartBalance } from "@/lib/jaybart";
+import { checkBalance as checkDatamartBalance } from "@/lib/datamart";
 import { PAYSTACK_FEE_RATE_BPS } from "@/lib/paystack-fees";
 import { quoteFees } from "@/lib/floatvault";
 
-// FloatVault's own fee policy, shown next to the Paystack flag; null when it can't be reached
 const FEE_PROBE_GHS = 10_000;
 
 async function getFloatVaultFeePolicy(): Promise<{ feePayer: "customer" | "app_owner"; probeFeeGhs: number } | null> {
@@ -26,14 +26,16 @@ export const GET = async () => {
 
     await connectMongo();
 
-    const [settings, balance] = await Promise.allSettled([
+    const [settings, jaybartBalanceResult, datamartBalanceResult] = await Promise.allSettled([
       SettingsModel.findOne().lean(),
-      checkBalance(),
+      checkJaybartBalance(),
+      checkDatamartBalance(),
     ]);
 
     const s = settings.status === "fulfilled" ? settings.value : null;
     const floatvault = s?.paymentMode === "floatvault" ? await getFloatVaultFeePolicy() : null;
-    const b = balance.status === "fulfilled" ? balance.value.userWalletBalance : null;
+    const b = jaybartBalanceResult.status === "fulfilled" ? jaybartBalanceResult.value?.userWalletBalance ?? null : null;
+    const d = datamartBalanceResult.status === "fulfilled" ? datamartBalanceResult.value?.value?.userWalletBalance ?? null : null;
 
     return Response.json({
       paymentMode: s?.paymentMode ?? "paystack",
@@ -49,6 +51,7 @@ export const GET = async () => {
       vendorSignupFeeGhs: s?.vendorSignupFeeGhs ?? 0,
       paystackFeeRateBps: PAYSTACK_FEE_RATE_BPS,
       jaybartBalance: b,
+      datamartBalance: d,
     });
   } catch {
     return createErrorResponse("SomethingWentWrong");
@@ -62,7 +65,7 @@ export const PATCH = async (req: Request) => {
     if (authUser.role !== "admin") return createErrorResponse("Forbidden");
 
     const body = await req.json().catch(() => ({}));
-    const update: Record<string, boolean | string | string[]> = {};
+    const update: Record<string, boolean | string | string[] | number> = {};
     if (typeof body.autoSendVendors === "boolean") update.autoSendVendors = body.autoSendVendors;
     if (typeof body.autoSendGuests === "boolean") update.autoSendGuests = body.autoSendGuests;
     if (typeof body.autoApproveVendors === "boolean") update.autoApproveVendors = body.autoApproveVendors;
@@ -105,7 +108,7 @@ export const PATCH = async (req: Request) => {
       if (effectivePassFees && policy.feePayer === "customer") {
         return createErrorResponse(
           "ValidationError",
-          "This would double charge fees: FloatVault is already set to charge the customer's fees. Turn off \"Pass fees to customers\" here, or change the fee payer on the FloatVault app.",
+          "This would double charge fees: FloatVault is already set to charge the customer's fees. Turn off \"Pass fees to customers\" here, or change the fee payer on the FloatVault app."
         );
       }
     }
@@ -132,18 +135,3 @@ export const PATCH = async (req: Request) => {
     return createErrorResponse("SomethingWentWrong");
   }
 };
-export async function checkBalance() {
-  try {
-    const res = await fetch(`${BASE_URL}/balance`, {
-      headers: { "x-api-key": API_KEY ?? "" },
-      cache: "no-store",
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || json?.status !== "success") return null;
-    return {
-      value: { userWalletBalance: json.data?.balance ?? null },
-    };
-  } catch {
-    return null;
-  }
-}
