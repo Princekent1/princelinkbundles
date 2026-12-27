@@ -217,7 +217,7 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
   const archivedTotal = Object.values(counts.archived).reduce((a, b) => a + b, 0);
 
   const volumeNum = parseFloat(createForm.volumeMb);
-  const liveName = !isNaN(volumeNum) && volumeNum > 0 ? `${volumeNum} GB` : null;
+  const liveName = !isNaN(volumeNum) && volumeNum > 0 ? (volumeNum + " GB") : null;
 
   const createJaybartOptions = filterByNetwork(jaybartPackages, createForm.network);
   const editJaybartOptions = filterByNetwork(jaybartPackages, editBundle?.network ?? "");
