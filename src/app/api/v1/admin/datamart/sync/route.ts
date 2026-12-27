@@ -48,6 +48,6 @@ export const POST = async () => {
     return Response.json({ updated, unchanged, unresolved });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Datamart sync failed";
-    return createErrorResponsecreateErrorResponse("SomethingWentWrong", message);
+    return createErrorResponse("SomethingWentWrong", message);
   }
 };
