@@ -134,7 +134,7 @@ export const POST = async (req: Request) => {
         jaybartPackageId: bundle.jaybartPackageId ?? null,
         jaybartNetworkId: bundle.jaybartNetworkId ?? null,
         jaybartCostGhs: bundle.jaybartCostGhs ?? null,
-      },
+      },        datamartCostGhs: b.datamartCostGhs ?? null,
       { status: 201 }
     );
   } catch {
