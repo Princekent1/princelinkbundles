@@ -122,11 +122,18 @@ export default function AdminSettingsPage() {
         <Card className="p-4 md:p-6 gap-0 rounded-2xl border-[var(--ink-200)] mb-5">
           <div className="flex items-center justify-between mb-1">
             <div className="font-bold text-[15px]">Fulfillment</div>
-            {fulfillment?.jaybartBalance != null && (
-              <div className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--ok-bg)] text-[oklch(0.40_0.18_150)]">
-                Jaybart balance: GHS {parseFloat(fulfillment.jaybartBalance).toFixed(2)}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+  {fulfillment?.jaybartBalance != null && (
+    <div className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--ok-bg)] text-[oklch(0.40_0.18_150)]">
+      Jaybart: GHS {parseFloat(fulfillment.jaybartBalance).toFixed(2)}
+    </div>
+  )}
+  {fulfillment?.datamartBalance != null && (
+    <div className="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">
+      DataMart: GHS {Number(fulfillment.datamartBalance).toFixed(2)}
+    </div>
+  )}
+</div>
           </div>
           <p className="text-[13px] text-[var(--ink-500)] mb-5 mt-1">
             When enabled, data bundles are sent automatically via Jaybart as soon as payment is confirmed — no admin action needed. Bundles without a Jaybart mapping are skipped and stay in the queue.
