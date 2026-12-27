@@ -199,7 +199,14 @@ export default function AdminBundlesPage() {
     },
     onError: () => toast.error("Jaybart sync failed"),
   });
-
+const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
+  mutationFn: syncDatamartBundles.fn,
+  onSuccess: (r) => {
+    invalidate();
+    toast.success(`Datamart: ${r.updated} updated, ${r.unchanged} unchanged, ${r.unresolved} unresolved`);
+  },
+  onError: () => toast.error("Datamart sync failed"),
+});
   const counts = data?.counts ?? {
     active: { mtn: 0, telecel: 0, airteltigo: 0 },
     archived: { mtn: 0, telecel: 0, airteltigo: 0 },
@@ -314,6 +321,15 @@ export default function AdminBundlesPage() {
             >
               <Icon name="refresh" size={14} /> Sync from Jaybart
             </Button>
+            <Button
+  variant="outline"
+  onClick={() => doSyncDatamart()}
+  disabled={isSyncingDatamart}
+  className="rounded-full gap-1.5"
+>
+  <Icon name="refresh" size={14} />
+  {isSyncingDatamart ? "Syncing..." : "Sync Datamart"}
+</Button>
             {view === "active" && (
               <Button
                 onClick={() => setCreateOpen(true)}
