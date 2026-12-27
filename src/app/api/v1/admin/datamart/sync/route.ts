@@ -13,8 +13,8 @@ const NETWORK_MAP: Record<string, string> = {
 export const POST = async () => {
   try {
     const authUser = await getAuthUser();
-    if (!authUser) return createErrorResponse("Unauthorized", 401);
-    if (authUser.role !== "admin") return createErrorResponse("Forbidden", 403);
+    if (!authUser) return createErrorResponse("Unauthorized");
+    if (authUser.role !== "admin") return createErrorResponse("Forbidden");
 
     const result: any = await getPackages();
     const groups = result?.data?.data ?? {};
@@ -48,6 +48,6 @@ export const POST = async () => {
     return Response.json({ updated, unchanged, unresolved });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Datamart sync failed";
-    return createErrorResponse(message, 500);
+    return createErrorResponsecreateErrorResponse("SomethingWentWrong", message);
   }
 };
