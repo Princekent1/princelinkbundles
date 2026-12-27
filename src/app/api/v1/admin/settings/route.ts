@@ -132,3 +132,18 @@ export const PATCH = async (req: Request) => {
     return createErrorResponse("SomethingWentWrong");
   }
 };
+export async function checkBalance() {
+  try {
+    const res = await fetch(`${BASE_URL}/balance`, {
+      headers: { "x-api-key": API_KEY ?? "" },
+      cache: "no-store",
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || json?.status !== "success") return null;
+    return {
+      value: { userWalletBalance: json.data?.balance ?? null },
+    };
+  } catch {
+    return null;
+  }
+}
