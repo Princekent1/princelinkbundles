@@ -948,7 +948,7 @@ export type FulfillmentSettings = {
   paystackFeeRateBps: number;
   jaybartBalance: string | null;
 };
-
+datamartBalance: number | string | null;
 export const getFulfillmentSettings = {
   key: ["admin", "settings", "fulfillment"],
   fn: async (): Promise<FulfillmentSettings> => {
