@@ -963,7 +963,7 @@ export const getFulfillmentSettings = {
 };
 
 export const updateFulfillmentSettings = {
-  fn: async (data: Partial<Pick<FulfillmentSettings, "autoSendVendors" | "autoSendGuests" | "autoApproveVendors" | "paymentMode" | "passPaystackFeesToCustomers" | "contactPhone" | "whatsappCommunityUrl" | "disabledNetworks" | "requireVendorSignupFee" | "vendorSignupFeeGhs">>): Promise<Omit<FulfillmentSettings, "jaybartBalance" | "paystackFeeRateBps" | "floatvaultFeePolicy">> => {
+  fn: async (data: Partial<Pick<FulfillmentSettings, "autoSendVendors" | "autoSendGuests" | "autoApproveVendors" | "paymentMode" | "fulfillmentProvider" | "passPaystackFeesToCustomers" | "contactPhone" | "whatsappCommunityUrl" | "disabledNetworks" | "requireVendorSignupFee" | "vendorSignupFeeGhs">>): Promise<Omit<FulfillmentSettings, "jaybartBalance" | "paystackFeeRateBps" | "floatvaultFeePolicy">> => {
     try {
       const res = await apiClient.patch("/api/v1/admin/settings", data);
       return res.data;
