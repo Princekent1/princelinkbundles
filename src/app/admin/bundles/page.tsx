@@ -217,6 +217,7 @@ export default function AdminBundlesPage() {
         </DialogContent>
       </Dialog>
       <Dialog open={editBundle !== null} onOpenChange={open => { if (!open) setEditBundle(null); }}><DialogContent className="max-w-[400px] rounded-2xl">
+                <DialogContent className="max-w-[400px] rounded-2xl">
           <DialogHeader><DialogTitle>Edit bundle</DialogTitle></DialogHeader>
           {editBundle && <div className="flex flex-col gap-4 py-1">
             <div className="font-semibold text-sm">{editBundle.name} · {editBundle.network.toUpperCase()}</div>
