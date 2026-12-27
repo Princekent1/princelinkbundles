@@ -407,7 +407,7 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  {["Volume", "Validity", "Public Price", "Vendor Price", "Jaybart Cost", "Sort", "Fulfillment", "Status", ""].map(h => (
+                  {["Volume", "Validity", "Public Price", "Vendor Price", "provider Cost", "Sort", "Fulfillment", "Status", ""].map(h => (
                     <TableHead key={h} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ink-500)] border-b border-[var(--ink-200)] h-auto whitespace-nowrap">
                       {h}
                     </TableHead>
