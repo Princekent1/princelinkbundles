@@ -600,7 +600,7 @@ export type AdminBundleItem = {
   sortOrder: number;
   jaybartPackageId: number | null;
   jaybartNetworkId: number | null;
-  jaybartCostGhs: number | null;
+  jaybartCostGhs: number | null;  datamartCostGhs: number | null;
   archivedAt: string | null;
   createdAt: string;
 };
