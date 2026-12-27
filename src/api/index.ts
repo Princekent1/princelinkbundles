@@ -929,7 +929,16 @@ export const syncJaybartBundles = {
     }
   },
 };
-
+export const syncDatamartBundles = {
+  fn: async (): Promise<{ updated: number; unchanged: number; unresolved: number }> => {
+    try {
+      const res = await apiClient.post("/api/v1/admin/datamart/sync");
+      return res.data;
+    } catch (error) {
+      return throwError(error as ApiError);
+    }
+  },
+};
 
 // ─── Admin Settings ───────────────────────────────────────────────────────────
 
