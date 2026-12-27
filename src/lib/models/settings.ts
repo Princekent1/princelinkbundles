@@ -4,7 +4,7 @@ export type Settings = {
   autoSendVendors: boolean;
   autoSendGuests: boolean;
   autoApproveVendors: boolean;
-  paymentMode: "paystack" | "floatvault";
+  paymentMode: "paystack" | "floatvault";fulfillmentProvider: "auto" | "jaybart" | "datamart";
   passPaystackFeesToCustomers: boolean;
   contactPhone: string;
   whatsappCommunityUrl: string;
@@ -17,7 +17,7 @@ const schema = new mongoose.Schema<Settings>({
   autoSendVendors: { type: Boolean, default: false },
   autoSendGuests: { type: Boolean, default: false },
   autoApproveVendors: { type: Boolean, default: false },
-  paymentMode: { type: String, enum: ["paystack", "floatvault"], default: "paystack" },
+  paymentMode: { type: String, enum: ["paystack", "floatvault"], default: "paystack" },fulfillmentProvider: { type: String, enum: ["auto", "jaybart", "datamart"], default: "auto" },
   passPaystackFeesToCustomers: { type: Boolean, default: false },
   contactPhone: { type: String, default: "" },
   whatsappCommunityUrl: { type: String, default: "" },
