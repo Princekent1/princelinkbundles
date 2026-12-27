@@ -10,7 +10,7 @@ function log(...args: unknown[]) {
 export async function tryAutoSend(
   orderId: string,
   recipientMsisdn: string,
-  jaybartPackageId: number | undefined,
+  jaybartPackageId: number | null | undefined,
   network?: string | null,
   capacityGb?: number | null
 ) {
