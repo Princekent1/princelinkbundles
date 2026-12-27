@@ -1,0 +1,71 @@
+import { createLogger } from "./logger";
+
+const log = createLogger("datamart");
+const DATAMART_BASE = "https://api.datamartgh.shop/api/developer";
+
+export type SendBundleResult = {
+  success: boolean;
+  message: string;
+  transaction_code?: string;
+};
+
+const NETWORK_MAP: Record<string, string> = {
+  mtn: "YELLO",
+  telecel: "TELECEL",
+  airteltigo: "AT_PREMIUM",
+};
+
+export async function sendBundle(
+  recipientMsisdn: string,
+  network: string,
+  volumeMB: number,
+  orderId: string
+): Promise<SendBundleResult> {
+  const datamartNetwork = NETWORK_MAP[network.toLowerCase()];
+  if (!datamartNetwork) {
+    return { success: false, message: `Unknown network ${network}` };
+  }
+
+  const capacity = String(volumeMB / 1024);
+  const payload = {
+    phoneNumber: recipientMsisdn,
+    network: datamartNetwork,
+    capacity,
+    gateway: "wallet",
+  };
+
+  log("sendBundle request %o", payload);
+
+  const headers: Record<string, string> = {
+    "X-API-Key": process.env.DATAMART_API_KEY || "",
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "X-Idempotency-Key": orderId,
+  };
+  if (process.env.DATAMART_API_SECRET) {
+    headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  }
+
+  const res = await fetch(`${DATAMART_BASE}/purchase`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  const json = await res.json().catch(() => ({}));
+  log("sendBundle response %o", json);
+
+  if (!res.ok || json.success === false) {
+    return {
+      success: false,
+      message: json.message || json.error || `DataMart failed (${res.status})`,
+    };
+  }
+
+  return {
+    success: true,
+    message: json.message || "Sent to DataMart",
+    transaction_code:
+      json.transaction_code || json.reference || json.ref || json.orderId || json.id,
+  };
+}
