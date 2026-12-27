@@ -1,5 +1,5 @@
 import { OrderModel } from "./models/order";
-import { checkTransaction } from "./jaybart";
+import { checkTransaction } from "./datamart"
 import { createLogger } from "./logger";
 import connectMongo from "./mongo";
 import mongoose from "mongoose";
@@ -27,8 +27,7 @@ export async function syncJaybartOrder(orderId: mongoose.Types.ObjectId): Promis
   log("syncJaybartOrder checking txn=%s orderId=%s", order.jaybartTransactionCode, orderId);
 
   const txn = await checkTransaction(order.jaybartTransactionCode);
-  const itemStatus = txn.order_items?.[0]?.status;
-
+const itemStatus = txn.status;
   log("syncJaybartOrder jaybartStatus=%s orderId=%s", itemStatus, orderId);
 
   if (itemStatus === "DELIVERED") {
