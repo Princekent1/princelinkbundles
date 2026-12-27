@@ -200,7 +200,7 @@ export default function AdminBundlesPage() {
                   setVendor(e.target.value)} />
             </div>
             <Button disabled={createM.isPending}
-              on        Click={() => createM.mutate()}>Create bundle</Button></div></Card><div className="grid gap-3">
+              onClick={() => createM.mutate()}>Create bundle</Button></div></Card><div className="grid gap-3">
           {q.isLoading && <p>Loading...</p>}
           {bundles.map(b => (
             <Card key={b._id} className="p-4">
