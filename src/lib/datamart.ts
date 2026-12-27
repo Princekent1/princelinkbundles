@@ -1,126 +1,100 @@
-import { createLogger } from "./logger";
+// DataMart developer API client.
+// Docs: POST https://api.datamartgh.shop/api/developer/purchase
+// Auth: X-API-Key header (DATAMART_API_KEY). Some accounts also
+// require X-API-Secret (DATAMART_API_SECRET) — sent only if set.
 
-const log = createLogger("datamart");
-const DATAMART_BASE = "https://api.datamartgh.shop/api/developer";
+const DATAMART_BASE =
+  process.env.DATAMART_API_URL ||
+  "https://api.datamartgh.shop/api/developer";
 
-export type SendBundleResult = {
+// Fixed capacities (GB) DataMart sells per network. Sending any other
+// capacity is rejected, so callers must only pass one of these.
+export const DATAMART_CAPACITIES: Record<string, number[]> = {
+  mtn: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
+  telecel: [5, 10, 15, 20, 25, 30, 40, 50, 100],
+  airteltigo: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
+};
+
+export function datamartSupports(network: string, capacityGb: number): boolean {
+  return (DATAMART_CAPACITIES[network] ?? []).includes(capacityGb);
+}
+
+export interface DatamartResult {
   success: boolean;
-  message: string;
-  transaction_code?: string;
-};
-
-const NETWORK_MAP: Record<string, string> = {
-  mtn: "YELLO",
-  telecel: "TELECEL",
-  airteltigo: "AT_PREMIUM",
-};
+  message?: string;
+  transaction_code?: string | null;
+  order_reference?: string | null;
+}
 
 export async function sendBundle(
-  recipientMsisdn: string,
+  phone: string,
   network: string,
-  volumeMB: number,
-  orderId: string
-): Promise<SendBundleResult> {
-  const datamartNetwork = NETWORK_MAP[network.toLowerCase()];
-  if (!datamartNetwork) {
-    return { success: false, message: `Unknown network ${network}` };
+  capacityGb: number,
+  reference?: string
+): Promise<DatamartResult> {
+  const apiKey = process.env.DATAMART_API_KEY;
+  if (!apiKey) {
+    return { success: false, message: "DataMart is not configured (DATAMART_API_KEY missing)" };
+  }
+  if (!datamartSupports(network, capacityGb)) {
+    return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
-  const capacity = String(volumeMB / 1024);
-  const payload = {
-    phoneNumber: recipientMsisdn,
-    network: datamartNetwork,
-    capacity,
-    gateway: "wallet",
-  };
-
-  log("sendBundle request %o", payload);
-
   const headers: Record<string, string> = {
-    "X-API-Key": process.env.DATAMART_API_KEY || "",
     "Content-Type": "application/json",
+    "X-API-Key": apiKey,
     Accept: "application/json",
-    "X-Idempotency-Key": orderId,
   };
   if (process.env.DATAMART_API_SECRET) {
     headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
   }
 
-  const res = await fetch(`${DATAMART_BASE}/purchase`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
+  try {
+    const res = await fetch(`${DATAMART_BASE}/purchase`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        phoneNumber: phone,
+        network,
+        capacity: capacityGb,
+        ...(reference ? { reference } : {}),
+      }),
+    });
 
-  const json = await res.json().catch(() => ({}));
-  log("sendBundle response %o", json);
+    const json = await res.json().catch(() => null);
 
-  if (!res.ok || json.success === false) {
+    if (!res.ok || !json || json.status !== "success") {
+      return {
+        success: false,
+        message: json?.message || `DataMart rejected the purchase (HTTP ${res.status})`,
+      };
+    }
+
+    return {
+      success: true,
+      message: json.message,
+      transaction_code: json.data?.orderReference ?? null,
+      order_reference: json.data?.orderReference ?? null,
+    };
+  } catch (err) {
     return {
       success: false,
-      message: json.message || json.error || `DataMart failed (${res.status})`,
+      message: err instanceof Error ? err.message : "Network error contacting DataMart",
     };
   }
-
-  return {
-    success: true,
-    message: json.message || "Sent to DataMart",
-    transaction_code:
-      json.orderReference ||
-      json.data?.orderReference ||
-      json.transaction_code ||
-      json.reference ||
-      json.ref ||
-      json.orderId ||
-      json.id,
-  };
 }
 
-export async function checkTransaction(
-  reference: string
-): Promise<{ status: string }> {
-  const headers: Record<string, string> = {
-    "X-API-Key": process.env.DATAMART_API_KEY || "",
-    Accept: "application/json",
-  };
-  if (process.env.DATAMART_API_SECRET) {
-    headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
-  }
-
-  const res = await fetch(
-    `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
-    {
-      method: "GET",
-      headers,
-      cache: "no-store",
-    }
-  );
-
-  const json = await res.json().catch(() => ({}));
-  log("checkTransaction response %o", json);
-
-  const orderStatus = (
-    json.data?.orderStatus ||
-    json.orderStatus ||
-    json.data?.status ||
-    json.status ||
-    ""
-  ).toLowerCase();
-
-  if (orderStatus === "completed") return { status: "DELIVERED" };
-  if (
-    orderStatus === "failed" ||
-    orderStatus === "refunded" ||
-    orderStatus === "cancelled"
-  ) {
-    return { status: "FAILED" };
-  }
-  return { status: "PROCESSING" };
-}
 export async function checkBalance() {
   try {
-    const res = await fetch(`${BASE_URL}/balance`, {
-      headers: { "x-api-key": API_KEY ?? "" },
+    const headers: Record<string, string> = {
+      "X-API-Key": process.env.DATAMART_API_KEY || "",
+      Accept: "application/json",
+    };
+    if (process.env.DATAMART_API_SECRET) {
+      headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+    }
+    const res = await fetch(`${DATAMART_BASE}/balance`, {
+      headers,
       cache: "no-store",
     });
     const json = await res.json().catch(() => null);
