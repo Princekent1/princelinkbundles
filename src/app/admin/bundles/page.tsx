@@ -203,7 +203,7 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
   mutationFn: syncDatamartBundles.fn,
   onSuccess: (r) => {
     invalidate();
-    toast.success(`Datamart: ${r.updated} updated, ${r.unchanged} unchanged, ${r.unresolved} unresolved`);
+    toast.success(`Datamart: ${r.updated} updated, ${r.unchanged} unchanged, ${r.unresolved} unresolved | ${r.groups?.join(", ")}`, { duration: 20000 });
   },
   onError: () => toast.error("Datamart sync failed"),
 });
