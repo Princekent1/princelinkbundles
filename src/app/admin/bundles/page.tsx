@@ -349,11 +349,7 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
             <Button
               key={tab.id}
               onClick={() => setView(tab.id)}
-              className={`rounded-full px-3.5 py-1.5 h-auto text-xs font-semibold gap-1 whitespace-nowrap ${
-                view === tab.id
-                  ? "bg-[var(--ink-200)] text-[var(--ink-900)]"
-                  : "bg-transparent text-[var(--ink-500)] hover:text-[var(--ink-700)] hover:bg-transparent"
-              }`}
+              className={"rounded-full px-3.5 py-1.5 h-auto text-xs font-semibold gap-1 whitespace-nowrap " + (view === tab.id ? "bg-[var(--ink-200)] text-[var(--ink-900)]" : "bg-transparent text-[var(--ink-500)] hover:text-[var(--ink-700)] hover:bg-transparent")}
             >
               {tab.label} <span className={view === tab.id ? "text-[var(--ink-600)]" : "text-[var(--ink-400)]"}>{tab.count}</span>
             </Button>
