@@ -51,7 +51,7 @@ export default function AdminBundlesPage() {
   const [restoreTarget, setRestoreTarget] = useState<AdminBundleItem | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [networkToggleTarget, setNetworkToggleTarget] = useState<{ id: string; label: string; action: "disable" | "enable" } | null>(null);
-  const settingsQuery = useQuery({ queryKey: getFulfillmentSettings.key, queryFn: () => getFulfillmentSettings.fn() });
+    const settingsQuery = useQuery({ queryKey: getFulfillmentSettings.key, queryFn: () => getFulfillmentSettings.fn() });
   const disabledNetworks: string[] = settingsQuery.data?.disabledNetworks ?? [];
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "bundles"] });
   const networkToggle = useMutation({
@@ -93,8 +93,7 @@ export default function AdminBundlesPage() {
     mutationFn: () => syncDatamartBundles.fn(),
     onSuccess: (r) => { invalidate(); toast.success("Datamart: " + r.updated + " updated, " + r.unchanged + " unchanged, " + r.unresolved + " unresolved"); },
     onError: () => toast.error("Datamart sync failed"),
-  });
-  const counts = data?.counts ?? { active: { mtn: 0, telecel: 0, airteltigo: 0 }, archived: { mtn: 0, telecel: 0, airteltigo: 0 } };
+  });  const counts = data?.counts ?? { active: { mtn: 0, telecel: 0, airteltigo: 0 }, archived: { mtn: 0, telecel: 0, airteltigo: 0 } };
   const bundles = (data?.bundles ?? []).filter(b => b.network === net);
   const visibleCounts = counts[view];
   const activeTotal = Object.values(counts.active).reduce((a, b) => a + b, 0);
@@ -132,8 +131,7 @@ export default function AdminBundlesPage() {
     setEditBundle(b); setEditDisplayName(b.displayName ?? ""); setEditPrice(String(b.priceGhs / 100));
     setEditVendorPrice(b.vendorPriceGhs != null ? String(b.vendorPriceGhs / 100) : "");
     setEditValidityDays(String(b.validityDays)); setEditJaybartId(b.jaybartPackageId != null ? String(b.jaybartPackageId) : "");
-  }
-    return (
+  }  return (
     <AdminShell>
       <div className="p-4 md:p-8">
         <div className="flex flex-wrap gap-3 justify-between items-start mb-6">
@@ -165,8 +163,7 @@ export default function AdminBundlesPage() {
               </div>
             );
           })}
-        </div>
-        <Card className="gap-0 rounded-2xl overflow-hidden">
+        </div>        <Card className="gap-0 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader><TableRow>
@@ -192,8 +189,7 @@ export default function AdminBundlesPage() {
             </Table>
           </div>
         </Card>
-      </div>
-            <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateForm(EMPTY_FORM); }}>
+      </div>      <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateForm(EMPTY_FORM); }}>
         <DialogContent className="max-w-[460px] rounded-2xl">
           <DialogHeader><DialogTitle>New bundle</DialogTitle></DialogHeader>
           <div className="flex flex-col gap-4 py-1">
@@ -210,8 +206,26 @@ export default function AdminBundlesPage() {
               <div className="flex-1 flex flex-col gap-1.5"><Label>Public price (GHS)</Label><Input type="number" step="0.01" value={createForm.priceGhs} onChange={e => setCreateForm(f => ({ ...f, priceGhs: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
             </div>
             <div className="flex flex-col gap-1.5"><Label>Vendor price (GHS) optional</Label><Input type="number" step="0.01" value={createForm.vendorPriceGhs} onChange={e => setCreateForm(f => ({ ...f, vendorPriceGhs: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
-            <div className="flex flex-col gap-1.5"><Label>Sort order optional</Label><Input type="number" value={createForm.sortOrder} onChange={e => setCreateForm(f => ({ ...f, sortOrder: e.target.value }))} className="rounded-xl px-
-                    <ConfirmDialog open={syncOpen} onOpenChange={open => { if (!open) setSyncOpen(false); }} title="Sync bundles from Jaybart?" description="Updates Jaybart ID and cost by network + volume." confirmLabel={syncMutation.isPending ? "Syncing…" : "Run sync"} confirmDisabled={syncMutation.isPending} onConfirm={() => syncMutation.mutate()} />
+            <div className="flex flex-col gap-1.5"><Label>Sort order optional</Label><Input type="number" value={createForm.sortOrder} onChange={e => setCreateForm(f => ({ ...f, sortOrder: e.target.value }))      <Dialog open={editBundle !== null} onOpenChange={open => { if (!open) setEditBundle(null); }}>
+        <DialogContent className="max-w-[400px] rounded-2xl">
+          <DialogHeader><DialogTitle>Edit bundle</DialogTitle></DialogHeader>
+          {editBundle && <div className="flex flex-col gap-4 py-1">
+            <div className="font-semibold text-sm">{editBundle.name} · {editBundle.network.toUpperCase()}</div>
+            <div className="flex flex-col gap-1.5"><Label>Display name</Label><Input value={editDisplayName} onChange={e => setEditDisplayName(e.target.value)} className="rounded-xl px-3.5 py-3" /></div>
+            <div className="flex gap-3">
+              <div className="flex-1 flex flex-col gap-1.5"><Label>Public price (GHS)</Label><Input type="number" step="0.01" value={editPrice} onChange={e => setEditPrice(e.target.value)} className="rounded-xl px-3.5 py-3" /></div>
+              <div className="flex-1 flex flex-col gap-1.5"><Label>Vendor price</Label><Input type="number" step="0.01" value={editVendorPrice} onChange={e => setEditVendorPrice(e.target.value)} className="rounded-xl px-3.5 py-3" /></div>
+            </div>
+            <div className="flex flex-col gap-1.5"><Label>Validity (days)</Label><Input type="number" value={editValidityDays} onChange={e => setEditValidityDays(e.target.value)} className="rounded-xl px-3.5 py-3" /></div>
+            <div className="flex flex-col gap-1.5"><Label>Jaybart package</Label>
+              <Select value={editJaybartId} onValueChange={setEditJaybartId}>
+                <SelectTrigger className="rounded-xl px-3.5 py-3"><SelectValue placeholder="Select package" /></SelectTrigger>
+                <SelectContent><SelectItem value="__none__">— No mapping / Datamart</SelectItem>{editJaybartOptions.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.volumeGB} GB — GHS {p.console_price}</SelectItem>)}</SelectContent>
+              </Select></div>
+          </div>}
+          <DialogFooter><Button variant="outline" className="rounded-full" onClick={() => setEditBundle(null)}>Cancel</Button><Button className="rounded-full bg-[var(--brand-500)]" disabled={editMutation.isPending || !editPrice} onClick={submitEdit}>{editMutation.isPending ? "Saving…" : "Save"}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>      <ConfirmDialog open={syncOpen} onOpenChange={open => { if (!open) setSyncOpen(false); }} title="Sync bundles from Jaybart?" description="Updates Jaybart ID and cost by network + volume." confirmLabel={syncMutation.isPending ? "Syncing…" : "Run sync"} confirmDisabled={syncMutation.isPending} onConfirm={() => syncMutation.mutate()} />
       <ConfirmDialog open={archiveTarget !== null} onOpenChange={open => { if (!open) { setArchiveTarget(null); setArchiveText(""); } }} title={"Archive " + (archiveTarget?.name ?? "bundle") + "?"} description="This bundle will no longer appear for buyers or vendors." confirmLabel="Archive" variant="destructive" confirmDisabled={archiveMutation.isPending || archiveText !== "ARCHIVE"} onConfirm={() => archiveTarget && archiveMutation.mutate(archiveTarget._id)}>
         <div className="flex flex-col gap-1.5"><Label>Type ARCHIVE to confirm</Label><Input value={archiveText} onChange={e => setArchiveText(e.target.value)} placeholder="ARCHIVE" className="rounded-xl px-3.5 py-3" /></div>
       </ConfirmDialog>
@@ -228,4 +242,4 @@ export default function AdminBundlesPage() {
       </Dialog>
     </AdminShell>
   );
-}
+            }
