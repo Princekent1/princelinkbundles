@@ -29,7 +29,7 @@ export async function tryAutoSend(
       if (!jaybartPackageId) throw new Error("No Jaybart package ID for this bundle");
       result = await sendJaybart(recipientMsisdn, jaybartPackageId);
     } else {
-      result = await sendDataMart(recipientMsisdn, network, capacityGb);
+      result = await sendDataMart(recipientMsisdn, network ?? null, capacityGb ?? null);
     }
 
     if (result.success) {
