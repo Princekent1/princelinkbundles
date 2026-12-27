@@ -149,7 +149,7 @@ export default function AdminBundlesPage() {
         </div>
         <div className="flex gap-0.5 p-1 border border-[var(--ink-200)] rounded-full w-fit mb-4">
           {[{ id: "active" as const, label: "Active", count: activeTotal }, { id: "archived" as const, label: "Archived", count: archivedTotal }].map(tab => (
-            <Button key={tab.id} onClick={() => setView(tab.id)} className={"rounded-full px-3.5 py-1.5 h-auto text-xs font-semibold " + (view === tab.id ? "bg-[var(--ink-200)] text-[var(--ink-900)]" : "bg-transparent text-[var(--ink-500)]")}>{tab.label} {tab.count}</Button>
+            <Button key={tab.id} onClick={() => setView(tab.id)} className={"rounded-full px-3.5 py-1.5 h-auto text-xs font-semibold " + (view === tab.id ? "bg-[var(--ink-200)]" : "bg-transparent text-[var(--ink-500)]")}>{tab.label} {tab.count}</Button>
           ))}
         </div>
         <div className="flex gap-2 mb-4 flex-wrap">
@@ -157,36 +157,75 @@ export default function AdminBundlesPage() {
             const off = disabledNetworks.includes(n.id);
             const sel = net === n.id;
             return (
-              <div key={n.id} className={"inline-flex items-center rounded-full border overflow-hidden " + (sel ? "bg-[var(--brand-500)] border-[var(--brand-500)]" : "bg-[var(--ink-100)] border-[var(--ink-200)]")}>
-                <button onClick={() => setNet(n.id)} className={"flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold bg-transparent border-none cursor-pointer " + (sel ? "text-white" : "text-[var(--ink-700)]")}>
-                  <span className={"size-1.5 rounded-full " + (off ? "bg-[var(--err)]" : "bg-[var(--ok)]")} />
+              <div key={n.id} className={"inline-flex items-center rounded-full border overflow-hidden " + (sel ? "bg-[var(--brand-500)]" : "bg-[var(--ink-100)]")}>
+                <button onClick={() => setNet(n.id)} className={"flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold bg-transparent border-none " + (sel ? "text-white" : "")}>
                   <NetMark network={n.id.toUpperCase()} size="xs" /> {n.label} {visibleCounts[n.id] ?? 0}
                 </button>
-                <button onClick={() => setNetworkToggleTarget({ id: n.id, label: n.label, action: off ? "enable" : "disable" })} className={"bg-transparent border-none cursor-pointer px-2.5 py-2 text-[11px] font-bold uppercase " + (sel ? "text-white/80" : "text-[var(--ink-500)]")}>{off ? "Enable" : "Disable"}</button>
+                <button onClick={() => setNetworkToggleTarget({ id: n.id, label: n.label, action: off ? "enable" : "disable" })} className="bg-transparent border-none px-2.5 py-2 text-[11px] font-bold uppercase">{off ? "Enable" : "Disable"}</button>
               </div>
             );
           })}
         </div>
-        <Card className="gap-0 rounded-2xl border-[var(--ink-200)] overflow-hidden">
+        <Card className="gap-0 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader><TableRow>
-                {["Volume", "Validity", "Public Price", "Vendor Price", "Provider Cost", "Sort", "Fulfillment", "Status", ""].map(h => <TableHead key={h} className="px-4 py-3 text-xs font-semibold uppercase text-[var(--ink-500)] whitespace-nowrap">{h}</TableHead>)}
+                {["Volume", "Validity", "Public Price", "Vendor Price", "Provider Cost", "Sort", "Fulfillment", "Status", ""].map(h => <TableHead key={h} className="px-4 py-3 text-xs font-semibold uppercase whitespace-nowrap">{h}</TableHead>)}
               </TableRow></TableHeader>
               <TableBody>
                 {isLoading ? <TableRow><TableCell colSpan={9} className="px-4 py-12 text-center">Loading…</TableCell></TableRow>
-                : bundles.length === 0 ? <TableRow><TableCell colSpan={9} className="px-4 py-12 text-center text-[var(--ink-500)]">No {view} bundles for this network.</TableCell></TableRow>
+                : bundles.length === 0 ? <TableRow><TableCell colSpan={9} className="px-4 py-12 text-center">No {view} bundles.</TableCell></TableRow>
                 : bundles.map(b => (
-                  <TableRow key={b._id} className="border-b border-[var(--ink-100)]">
-                    <TableCell className="px-4 py-4"><div className="flex items-center gap-3"><NetMark network={b.network.toUpperCase()} size="sm" /><div><div className="font-bold whitespace-nowrap">{b.name}</div><div className="text-xs text-[var(--ink-500)]">{b.volumeMb / 1024} GB</div></div></div></TableCell>
-                    <TableCell className="px-4 py-4 text-sm whitespace-nowrap">{formatValidity(b.validityDays)}</TableCell>
-                    <TableCell className="bh-mono px-4 py-4 font-bold text-sm">{ghsp(b.priceGhs)}</TableCell>
-                    <TableCell className="bh-mono px-4 py-4 text-sm">{b.vendorPriceGhs != null ? <span className="font-bold text-[var(--brand-600)]">{ghsp(b.vendorPriceGhs)}</span> : "—"}</TableCell>
-                    <TableCell className="bh-mono px-4 py-4 text-sm">{b.datamartCostGhs != null ? ghsp(b.datamartCostGhs * 100) : b.jaybartCostGhs != null ? ghsp(b.jaybartCostGhs) : "—"}</TableCell>
+                  <TableRow key={b._id}>
+                    <TableCell className="px-4 py-4"><div className="flex items-center gap-3"><NetMark network={b.network.toUpperCase()} size="sm" /><div><div className="font-bold">{b.name}</div><div className="text-xs">{b.volumeMb / 1024} GB</div></div></div></TableCell>
+                    <TableCell className="px-4 py-4 text-sm">{formatValidity(b.validityDays)}</TableCell>
+                    <TableCell className="px-4 py-4 font-bold text-sm">{ghsp(b.priceGhs)}</TableCell>
+                    <TableCell className="px-4 py-4 text-sm">{b.vendorPriceGhs != null ? ghsp(b.vendorPriceGhs) : "—"}</TableCell>
+                    <TableCell className="px-4 py-4 text-sm">{b.datamartCostGhs != null ? ghsp(b.datamartCostGhs * 100) : b.jaybartCostGhs != null ? ghsp(b.jaybartCostGhs) : "—"}</TableCell>
                     <TableCell className="px-4 py-4 text-sm">{b.sortOrder}</TableCell>
-                    <TableCell className="px-4 py-4">
-                      {b.datamartCostGhs != null
-                        ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs font-semibold bg-[var(--ok-bg)] whitespace-nowrap">Datamart</Badge>
-                        : b.jaybartPackageId != null
-                          ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs font-semibold bg-[var(--ok-bg)] whitespace-nowrap">Jaybart ID {b.jaybartPackageId}</Badge>
-                          : <Badge className="rounded-full px-
+                    <TableCell className="px-4 py-4">{b.datamartCostGhs != null ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs bg-[var(--ok-bg)]">Datamart</Badge> : b.jaybartPackageId != null ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs bg-[var(--ok-bg)]">Jaybart ID {b.jaybartPackageId}</Badge> : <Badge className="rounded-full px-2.5 py-1 h-auto text-xs bg-[var(--warn-bg)]">Not mapped</Badge>}</TableCell>
+                    <TableCell className="px-4 py-4">{b.archivedAt ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs">Archived</Badge> : disabledNetworks.includes(b.network) ? <Badge className="rounded-full px-2.5 py-1 h-auto text-xs">Network off</Badge> : <Badge className="rounded-full px-2.5 py-1 h-auto text-xs bg-[var(--ok-bg)]">Live</Badge>}</TableCell>
+                    <TableCell className="px-4 py-4 text-right whitespace-nowrap">{b.archivedAt ? <Button variant="ghost" size="sm" onClick={() => setRestoreTarget(b)}>Restore</Button> : <><Button variant="ghost" size="sm" onClick={() => openEdit(b)}>Edit</Button><Button variant="ghost" size="sm" onClick={() => setArchiveTarget(b)}>Archive</Button></>}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
+      </div>
+            <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateForm(EMPTY_FORM); }}>
+        <DialogContent className="max-w-[460px] rounded-2xl">
+          <DialogHeader><DialogTitle>New bundle</DialogTitle></DialogHeader>
+          <div className="flex flex-col gap-4 py-1">
+            <div className="flex flex-col gap-1.5"><Label>Network</Label>
+              <Select value={createForm.network} onValueChange={v => setCreateForm(f => ({ ...f, network: v, jaybartPackageId: "" }))}>
+                <SelectTrigger className="rounded-xl px-3.5 py-3"><SelectValue /></SelectTrigger>
+                <SelectContent>{NETWORKS.map(n => <SelectItem key={n.id} value={n.id}>{n.label}</SelectItem>)}</SelectContent>
+              </Select></div>
+            <div className="flex flex-col gap-1.5"><Label>Volume (GB)</Label>
+              <Input type="number" step="0.5" value={createForm.volumeMb} onChange={e => setCreateForm(f => ({ ...f, volumeMb: e.target.value }))} className="rounded-xl px-3.5 py-3" />
+              {liveName && <div className="text-xs">Bundle will be named <strong>{liveName}</strong></div>}</div>
+            <div className="flex gap-3">
+              <div className="flex-1 flex flex-col gap-1.5"><Label>Validity (days)</Label><Input type="number" value={createForm.validityDays} onChange={e => setCreateForm(f => ({ ...f, validityDays: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
+              <div className="flex-1 flex flex-col gap-1.5"><Label>Public price (GHS)</Label><Input type="number" step="0.01" value={createForm.priceGhs} onChange={e => setCreateForm(f => ({ ...f, priceGhs: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
+            </div>
+            <div className="flex flex-col gap-1.5"><Label>Vendor price (GHS) optional</Label><Input type="number" step="0.01" value={createForm.vendorPriceGhs} onChange={e => setCreateForm(f => ({ ...f, vendorPriceGhs: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
+            <div className="flex flex-col gap-1.5"><Label>Sort order optional</Label><Input type="number" value={createForm.sortOrder} onChange={e => setCreateForm(f => ({ ...f, sortOrder: e.target.value }))} className="rounded-xl px-
+                    <ConfirmDialog open={syncOpen} onOpenChange={open => { if (!open) setSyncOpen(false); }} title="Sync bundles from Jaybart?" description="Updates Jaybart ID and cost by network + volume." confirmLabel={syncMutation.isPending ? "Syncing…" : "Run sync"} confirmDisabled={syncMutation.isPending} onConfirm={() => syncMutation.mutate()} />
+      <ConfirmDialog open={archiveTarget !== null} onOpenChange={open => { if (!open) { setArchiveTarget(null); setArchiveText(""); } }} title={"Archive " + (archiveTarget?.name ?? "bundle") + "?"} description="This bundle will no longer appear for buyers or vendors." confirmLabel="Archive" variant="destructive" confirmDisabled={archiveMutation.isPending || archiveText !== "ARCHIVE"} onConfirm={() => archiveTarget && archiveMutation.mutate(archiveTarget._id)}>
+        <div className="flex flex-col gap-1.5"><Label>Type ARCHIVE to confirm</Label><Input value={archiveText} onChange={e => setArchiveText(e.target.value)} placeholder="ARCHIVE" className="rounded-xl px-3.5 py-3" /></div>
+      </ConfirmDialog>
+      <ConfirmDialog open={restoreTarget !== null} onOpenChange={open => { if (!open) setRestoreTarget(null); }} title={"Restore " + (restoreTarget?.name ?? "bundle") + "?"} description="This bundle will become live again." confirmLabel={restoreMutation.isPending ? "Restoring…" : "Restore"} confirmDisabled={restoreMutation.isPending} onConfirm={() => restoreTarget && restoreMutation.mutate(restoreTarget._id)} />
+      <Dialog open={networkToggleTarget !== null} onOpenChange={open => { if (!open) setNetworkToggleTarget(null); }}>
+        <DialogContent className="max-w-[400px] rounded-2xl">
+          <DialogHeader><DialogTitle>{networkToggleTarget?.action === "disable" ? "Disable " + networkToggleTarget.label + "?" : "Enable " + networkToggleTarget?.label + "?"}</DialogTitle></DialogHeader>
+          <p className="text-sm">{networkToggleTarget?.action === "disable" ? "All bundles for this network will be hidden." : "Bundles for this network will reappear."}</p>
+          <DialogFooter>
+            <Button variant="outline" className="rounded-full" onClick={() => setNetworkToggleTarget(null)}>Cancel</Button>
+            <Button className="rounded-full" disabled={networkToggle.isPending} onClick={() => { if (!networkToggleTarget) return; networkToggle.mutate(networkToggleTarget.action === "disable" ? [...disabledNetworks, networkToggleTarget.id] : disabledNetworks.filter(n => n !== networkToggleTarget.id)); }}>{networkToggle.isPending ? "Saving…" : networkToggleTarget?.action === "disable" ? "Disable" : "Enable"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </AdminShell>
+  );
+}
