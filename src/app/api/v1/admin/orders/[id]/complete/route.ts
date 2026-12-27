@@ -4,9 +4,12 @@ import { OrderModel } from "@/lib/models/order";
 import { BundleModel, type Bundle } from "@/lib/models/bundle";
 import connectMongo from "@/lib/mongo";
 import mongoose from "mongoose";
-import { sendBundle } from "@/lib/jaybart";
+import { sendBundle } from "@/lib/datamart";
 
-export const PATCH = async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const PATCH = async (
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) => {
   const authUser = await getAuthUser();
   if (!authUser) return createErrorResponse("Unauthorized");
   if (authUser.role !== "admin") return createErrorResponse("Forbidden");
@@ -19,34 +22,56 @@ export const PATCH = async (_req: Request, { params }: { params: Promise<{ id: s
     await connectMongo();
 
     const order = await OrderModel.findOneAndUpdate(
-      { _id: id, status: { $in: ["paid", "fulfilling"] }, jaybartTransactionCode: null },
+      {
+        _id: id,
+        status: { $in: ["paid", "fulfilling"] },
+        jaybartTransactionCode: null,
+      },
       { status: "fulfilling" },
-    ).populate<{ bundleId: Bundle & { _id: mongoose.Types.ObjectId } }>({ path: "bundleId", model: BundleModel, select: "jaybartPackageId" });
+    ).populate<{
+      bundleId: Bundle & { _id: mongoose.Types.ObjectId };
+    }>({
+      path: "bundleId",
+      model: BundleModel,
+      select: "network volumeMB",
+    });
 
     if (!order) return createErrorResponse("NotFound");
     claimedOrderId = order._id;
 
-    const bundle = order.bundleId as (Bundle & { _id: mongoose.Types.ObjectId }) | null;
-    const jaybartPackageId = bundle?.jaybartPackageId;
+    const bundle = order.bundleId as
+      | (Bundle & { _id: mongoose.Types.ObjectId })
+      | null;
 
-    if (!jaybartPackageId) {
-      await OrderModel.updateOne({ _id: order._id }, { status: "paid" });
+    if (!bundle?.network || !bundle?.volumeMB) {
+      await OrderModel.updateOne(
+        { _id: order._id },
+        { status: "paid" },
+      );
       return Response.json(
-        { message: "Bundle is not mapped to a Jaybart package — cannot fulfil automatically. Map it in Bundle Catalog first." },
-        { status: 422 }
+        { message: "Bundle network/volume not set." },
+        { status: 400 },
       );
     }
 
-    const result = await sendBundle(order.customerPhone, jaybartPackageId);
+    const result = await sendBundle(
+      order.customerPhone,
+      bundle.network,
+      bundle.volumeMB,
+      String(order._id),
+    );
 
     if (!result.success) {
       await OrderModel.updateOne(
         { _id: order._id },
-        { status: "paid", jaybartError: result.message ?? "Jaybart rejected the order" }
+        {
+          status: "paid",
+          jaybartError: result.message ?? "DataMart rejected the bundle.",
+        },
       );
       return Response.json(
-        { message: `Jaybart rejected the order: ${result.message}` },
-        { status: 422 }
+        { message: result.message ?? "DataMart rejected the bundle." },
+        { status: 502 },
       );
     }
 
@@ -57,7 +82,7 @@ export const PATCH = async (_req: Request, { params }: { params: Promise<{ id: s
       {
         jaybartTransactionCode: result.transaction_code ?? null,
         jaybartError: null,
-      }
+      },
     );
 
     return Response.json({
@@ -66,9 +91,13 @@ export const PATCH = async (_req: Request, { params }: { params: Promise<{ id: s
     });
   } catch (err: unknown) {
     if (claimedOrderId && !bundleSent) {
-      await OrderModel.updateOne({ _id: claimedOrderId }, { status: "paid" }).catch(() => {});
+      await OrderModel.updateOne(
+        { _id: claimedOrderId },
+        { status: "paid" },
+      ).catch(() => {});
     }
-    const message = err instanceof Error ? err.message : "Something went wrong";
+    const message =
+      err instanceof Error ? err.message : "Something went wrong";
     return Response.json({ message }, { status: 500 });
   }
 };
