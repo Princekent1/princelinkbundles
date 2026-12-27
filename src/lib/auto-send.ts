@@ -28,8 +28,8 @@ export async function tryAutoSend(
       ? await sendBundle(
           customerPhone,
           claimed.networkSnapshot || bundle.network,
-          bundle.volumeMB,
-          orderId
+          String(orderId)
+      
         )
       
 : { success: false, message: "Bundle not found", transaction_code: undefined };
