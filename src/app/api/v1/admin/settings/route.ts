@@ -38,7 +38,7 @@ export const GET = async () => {
     const d = datamartBalanceResult.status === "fulfilled" ? datamartBalanceResult.value?.value?.userWalletBalance ?? null : null;
 
     return Response.json({
-      paymentMode: s?.paymentMode ?? "paystack",
+      paymentMode: s?.paymentMode ?? "paystack",         fulfillmentProvider: s?.fulfillmentProvider ?? "auto",
       floatvaultFeePolicy: floatvault,
       autoSendVendors: s?.autoSendVendors ?? false,
       autoSendGuests: s?.autoSendGuests ?? false,
@@ -77,6 +77,11 @@ export const PATCH = async (req: Request) => {
         return createErrorResponse("ValidationError", "paymentMode must be paystack or floatvault");
       }
       update.paymentMode = body.paymentMode;
+    }    if (body.fulfillmentProvider !== undefined) {
+      if (body.fulfillmentProvider !== "auto" && body.fulfillmentProvider !== "jaybart" && body.fulfillmentProvider !== "datamart") {
+        return createErrorResponse("ValidationError", "fulfillmentProvider must be auto, jaybart or datamart");
+      }
+      update.fulfillmentProvider = body.fulfillmentProvider;
     }
     if (typeof body.contactPhone === "string") update.contactPhone = body.contactPhone.trim();
     if (typeof body.whatsappCommunityUrl === "string") update.whatsappCommunityUrl = body.whatsappCommunityUrl.trim();
