@@ -45,7 +45,7 @@ export const POST = async () => {
       updated++;
     }
 
-    return Response.json({ updated, unchanged, unresolved });
+    return NextResponse.json({ updated, unchanged, unresolved, groups: Object.entries(groups).map(([name, pkgs]: any) => `${name}:${Array.isArray(pkgs) ? pkgs.length : 0}`) });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Datamart sync failed";
     return createErrorResponse("SomethingWentWrong", message);
