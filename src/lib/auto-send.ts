@@ -1,44 +1,43 @@
-import mongoose from "mongoose";
 import { OrderModel } from "./models/order";
-import { sendBundle } from "./datamart";
-import { createLogger } from "./logger";
-import { BundleModel } from "./models/bundle";
+import { getSettings } from "./models/settings";
+import { sendBundle as sendDataMart } from "./datamart";
+import { sendBundle as sendJaybart } from "./jaybart";
 
-const log = createLogger("auto-send");
+function log(...args: unknown[]) {
+  console.log("[auto-send]", ...args);
+}
 
 export async function tryAutoSend(
-  orderId: mongoose.Types.ObjectId,
-  customerPhone: string,
-  jaybartPackageId?: number | null | undefined,
-): Promise<void> {
-  const claimed = await OrderModel.findOneAndUpdate(
-    { _id: orderId, status: "paid" },
-    { status: "fulfilling" }
-  );
-  if (!claimed) {
-    log("tryAutoSend skipped - order not in paid status orderId=%s", orderId);
-    return;
-  }
-
-  log("tryAutoSend claimed orderId=%s, calling sendBundle", orderId);
-
+  orderId: string,
+  recipientMsisdn: string,
+  jaybartPackageId: number,
+  network?: string | null,
+  capacityGb?: number | null
+) {
   try {
-    const bundle = await BundleModel.findById(claimed.bundleId).lean();
-    const result = bundle
-      ? await sendBundle(
-          customerPhone,
-          claimed.networkSnapshot || bundle.network,
-        bundle.volumeMB,
-          String(orderId)
-      
-        )
-      
-: { success: false, message: "Bundle not found", transaction_code: undefined };
+    const settings = await getSettings();
+    const provider = settings.fulfillmentProvider;
+
+    const useJaybart =
+      provider === "jaybart" ||
+      (provider === "auto" && !!jaybartPackageId);
+
+    log("tryAutoSend orderId=%s provider=%s useJaybart=%s", orderId, provider, useJaybart);
+
+    let result;
+    if (useJaybart) {
+      if (!jaybartPackageId) throw new Error("No Jaybart package ID for this bundle");
+      result = await sendJaybart(recipientMsisdn, jaybartPackageId);
+    } else {
+      result = await sendDataMart(recipientMsisdn, jaybartPackageId, network, capacityGb);
+    }
+
     if (result.success) {
-      log("tryAutoSend success orderId=%s", orderId);
+      log("tryAutoSend success orderId=%s txn=%s", orderId, result.transaction_code);
       await OrderModel.updateOne(
         { _id: orderId },
         {
+          status: "processing",
           jaybartTransactionCode: result.transaction_code ?? null,
           jaybartError: null,
         }
@@ -47,11 +46,11 @@ export async function tryAutoSend(
       log("tryAutoSend rejected orderId=%s message=%s", orderId, result.message);
       await OrderModel.updateOne(
         { _id: orderId },
-        { status: "paid", jaybartError: result.message ?? "DataMart rejected" }
+        { status: "paid", jaybartError: result.message ?? "Provider rejected" }
       );
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : "DataMart auto-send error";
+    const message = err instanceof Error ? err.message : "Auto-send error";
     log("tryAutoSend error orderId=%s message=%s", orderId, message);
     await OrderModel.updateOne(
       { _id: orderId },
