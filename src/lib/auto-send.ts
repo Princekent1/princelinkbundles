@@ -28,6 +28,7 @@ export async function tryAutoSend(
       ? await sendBundle(
           customerPhone,
           claimed.networkSnapshot || bundle.network,
+        bundle.volumeMB,
           String(orderId)
       
         )
