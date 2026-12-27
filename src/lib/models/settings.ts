@@ -31,7 +31,7 @@ export const SettingsModel =
 
 export async function getSettings(): Promise<Settings> {
   const doc = await SettingsModel.findOne().lean();
-  return {
+  return {fulfillmentProvider: doc?.fulfillmentProvider ?? "auto",
     autoSendVendors: doc?.autoSendVendors ?? false,
     autoSendGuests: doc?.autoSendGuests ?? false,
     autoApproveVendors: doc?.autoApproveVendors ?? false,
