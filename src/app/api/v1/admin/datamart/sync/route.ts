@@ -37,7 +37,7 @@ export const POST = async () => {
     let updated = 0, unchanged = 0, unresolved = 0;
 
     for (const bundle of bundles) {
-      const gb = Math.round(bundle.volumeMb / 1000);
+      const gb = Math.round(bundle.volumeMb / 1024);
       const datamartCostGhs = priceMap.get(`${bundle.network}-${gb}`);
       if (datamartCostGhs === undefined) { unresolved++; continue; }
       if (bundle.datamartCostGhs === datamartCostGhs) { unchanged++; continue; }
