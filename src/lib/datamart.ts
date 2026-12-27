@@ -66,6 +66,54 @@ export async function sendBundle(
     success: true,
     message: json.message || "Sent to DataMart",
     transaction_code:
-      json.transaction_code || json.reference || json.ref || json.orderId || json.id,
+      json.orderReference ||
+      json.data?.orderReference ||
+      json.transaction_code ||
+      json.reference ||
+      json.ref ||
+      json.orderId ||
+      json.id,
   };
+}
+
+export async function checkTransaction(
+  reference: string
+): Promise<{ status: string }> {
+  const headers: Record<string, string> = {
+    "X-API-Key": process.env.DATAMART_API_KEY || "",
+    Accept: "application/json",
+  };
+  if (process.env.DATAMART_API_SECRET) {
+    headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  }
+
+  const res = await fetch(
+    `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
+    {
+      method: "GET",
+      headers,
+      cache: "no-store",
+    }
+  );
+
+  const json = await res.json().catch(() => ({}));
+  log("checkTransaction response %o", json);
+
+  const orderStatus = (
+    json.data?.orderStatus ||
+    json.orderStatus ||
+    json.data?.status ||
+    json.status ||
+    ""
+  ).toLowerCase();
+
+  if (orderStatus === "completed") return { status: "DELIVERED" };
+  if (
+    orderStatus === "failed" ||
+    orderStatus === "refunded" ||
+    orderStatus === "cancelled"
+  ) {
+    return { status: "FAILED" };
+  }
+  return { status: "PROCESSING" };
 }
