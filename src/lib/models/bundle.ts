@@ -10,7 +10,7 @@ export type Bundle = {
   sortOrder: number;
   jaybartPackageId?: number | null;
   jaybartNetworkId?: number | null;
-  jaybartCostGhs?: number | null; // pesewas datamartCostGhs?: number | null;
+  jaybartCostGhs?: number | null; // pesewas  datamartCostGhs?: number | null;
  //what Jaybart charges// (console_price × 100)
   displayName?: string | null;
   archivedAt?: Date | null;
