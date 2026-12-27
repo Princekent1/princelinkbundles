@@ -14,7 +14,7 @@ export const POST = async () => {
 
     const pkgMap = new Map(jaybartPackages.map(p => [p.id, p]));
 
-    const bundles = await BundleModel.find({ archivedAt: null, jaybartPackageId: { $ne: null } }).lean();
+    const bundles = await BundleModel.find({ archivedAt: nullconst pkg = pkgMap.get(bundle.jaybartPackageId) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; }); }).lean();
 
     let updated = 0;
     let unchanged = 0;
@@ -25,6 +25,7 @@ export const POST = async () => {
       if (!pkg) { unresolved++; continue; }
 
       const jaybartCostGhs = Math.round(parseFloat(pkg.console_price) * 100);
+      jaybartPackageId: pkg.id,
       if (isNaN(jaybartCostGhs)) { unresolved++; continue; }
 
       if (bundle.jaybartCostGhs === jaybartCostGhs) { unchanged++; continue; }
