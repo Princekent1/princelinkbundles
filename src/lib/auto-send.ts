@@ -10,7 +10,7 @@ function log(...args: unknown[]) {
 export async function tryAutoSend(
   orderId: string,
   recipientMsisdn: string,
-  jaybartPackageId: number,
+  jaybartPackageId: number | undefined,
   network?: string | null,
   capacityGb?: number | null
 ) {
@@ -29,7 +29,7 @@ export async function tryAutoSend(
       if (!jaybartPackageId) throw new Error("No Jaybart package ID for this bundle");
       result = await sendJaybart(recipientMsisdn, jaybartPackageId);
     } else {
-      result = await sendDataMart(recipientMsisdn, jaybartPackageId, network, capacityGb);
+      result = await sendDataMart(recipientMsisdn, jaybartPackageId ?? 0, network, capacityGb);
     }
 
     if (result.success) {
