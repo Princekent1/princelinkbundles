@@ -138,6 +138,22 @@ export default function AdminSettingsPage() {
           <p className="text-[13px] text-[var(--ink-500)] mb-5 mt-1">
             When enabled, data bundles are sent automatically via Jaybart as soon as payment is confirmed — no admin action needed. Bundles without a Jaybart mapping are skipped and stay in the queue.
           </p>
+          <div className="mb-5">
+              <div className="font-semibold text-sm">Fulfillment provider</div>
+                <div className="grid grid-cols-3 gap-2 mt-2">
+                    {([["auto", "Automatic"], ["jaybart", "Jaybart"], ["datamart", "DataMart"]] as const).map(([value, label]) => (
+                          <button
+                                  key={value}
+                                          type="button"
+                                                  disabled={fulfillmentLoading}
+                                                          onClick={() => updateSettings({ fulfillmentProvider: value })}
+                                                                  className={"rounded-xl border px-2 py-2.5 text-[13px] font-semibold " + ((fulfillment?.fulfillmentProvider ?? "auto") === value ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-[var(--ink-200)] text-[var(--ink-500)]")}
+                                                                        >
+                                                                                {label}
+                                                                                      </button>
+                                                                                          ))}
+                                                                                            </div>
+                                                                                            </div>
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
               <div>

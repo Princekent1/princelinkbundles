@@ -938,6 +938,7 @@ export type FulfillmentSettings = {
   autoSendGuests: boolean;
   autoApproveVendors: boolean;
   paymentMode: "paystack" | "floatvault";
+    fulfillmentProvider: "auto" | "jaybart" | "datamart";
   floatvaultFeePolicy: { feePayer: "customer" | "app_owner"; probeFeeGhs: number } | null;
   passPaystackFeesToCustomers: boolean;
   contactPhone: string;
