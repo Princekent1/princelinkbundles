@@ -207,7 +207,16 @@ export default function AdminBundlesPage() {
             </div>
             <div className="flex flex-col gap-1.5"><Label>Vendor price (GHS) optional</Label><Input type="number" step="0.01" value={createForm.vendorPriceGhs} onChange={e => setCreateForm(f => ({ ...f, vendorPriceGhs: e.target.value }))} className="rounded-xl px-3.5 py-3" /></div>
             <div className="flex flex-col gap-1.5"><Label>Sort order optional</Label><Input type="number" value={createForm.sortOrder} onChange={e => setCreateForm(f => ({ ...f, sortOrder: e.target.value }))      <Dialog open={editBundle !== null} onOpenChange={open => { if (!open) setEditBundle(null); }}>
-        <DialogContent className="max-w-[400px] rounded-2xl">
+                    <div className="flex flex-col gap-1.5"><Label>Jaybart package optional, leave blank for Datamart</Label>
+              <Select value={createForm.jaybartPackageId} onValueChange={v => setCreateForm(f => ({ ...f, jaybartPackageId: v }))}>
+                <SelectTrigger className="rounded-xl px-3.5 py-3"><SelectValue placeholder="Select package" /></SelectTrigger>
+                <SelectContent>{createJaybartOptions.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.volumeGB} GB — GHS {p.console_price}</SelectItem>)}</SelectContent>
+              </Select></div>
+          </div>
+          <DialogFooter><Button variant="outline" className="rounded-full" onClick={() => setCreateOpen(false)}>Cancel</Button><Button className="rounded-full bg-[var(--brand-500)]" disabled={createMutation.isPending} onClick={submitCreate}>{createMutation.isPending ? "Creating…" : "Create bundle"}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={editBundle !== null} onOpenChange={open => { if (!open) setEditBundle(null); }}><DialogContent className="max-w-[400px] rounded-2xl">
           <DialogHeader><DialogTitle>Edit bundle</DialogTitle></DialogHeader>
           {editBundle && <div className="flex flex-col gap-4 py-1">
             <div className="font-semibold text-sm">{editBundle.name} · {editBundle.network.toUpperCase()}</div>
