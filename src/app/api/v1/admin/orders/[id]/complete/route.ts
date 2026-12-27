@@ -33,7 +33,7 @@ export const PATCH = async (
     }>({
       path: "bundleId",
       model: BundleModel,
-      select: "network volumeMB",
+      select: "network volumeMb",
     });
 
     if (!order) return createErrorResponse("NotFound");
@@ -43,7 +43,7 @@ export const PATCH = async (
       | (Bundle & { _id: mongoose.Types.ObjectId })
       | null;
 
-    if (!bundle?.network || !bundle?.volumeMB) {
+    if (!bundle?.network || !bundle?.volumeMb) {
       await OrderModel.updateOne(
         { _id: order._id },
         { status: "paid" },
@@ -57,7 +57,7 @@ export const PATCH = async (
     const result = await sendBundle(
       order.customerPhone,
       bundle.network,
-      bundle.volumeMB,
+      bundle.volumeMb,
       String(order._id),
     );
 
