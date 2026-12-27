@@ -441,12 +441,13 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
                     <TableCell className="px-4 py-4 text-sm whitespace-nowrap">{formatValidity(b.validityDays)}</TableCell>
                     <TableCell className="bh-mono px-4 py-4 font-bold text-sm whitespace-nowrap">{ghsp(b.priceGhs)}</TableCell>
                     <TableCell className="bh-mono px-4 py-4 text-sm whitespace-nowrap">
-                      {b.vendorPriceGhs != null
+                      {b.datamartcostGhs != null
+  ? <span className="text-[var(--ink-600)]">{ghsp(b.datamartCostGhs * 100)}</span>
                         ? <span className="font-bold text-[var(--brand-600)]">{ghsp(b.vendorPriceGhs)}</span>
                         : <span className="text-[var(--ink-400)]">—</span>}
                     </TableCell>
                     <TableCell className="bh-mono px-4 py-4 text-sm whitespace-nowrap">
-                      {b.jaybartCostGhs != null
+                      {b.datamartCostGhs != null
                         ? <span className="text-[var(--ink-600)]">{ghsp(b.jaybartCostGhs)}</span>
                         : <span className="text-[var(--ink-400)]">—</span>}
                     </TableCell>
@@ -455,7 +456,7 @@ const { mutate: doSyncDatamart, isPending: isSyncingDatamart } = useMutation({
                       {b.jaybartPackageId != null ? (
                         <Badge className="rounded-full px-2.5 py-1 h-auto text-xs font-semibold border-transparent bg-[var(--ok-bg)] text-[oklch(0.40_0.18_150)] gap-1 whitespace-nowrap">
                           <span className="size-1.5 rounded-full bg-[var(--ok)]" />
-                          ID {b.jaybartPackageId}
+                          ID {b.datamartCostGhs != null ? (
                         </Badge>
                       ) : (
                         <Badge className="rounded-full px-2.5 py-1 h-auto text-xs font-semibold border-transparent bg-[var(--warn-bg)] text-[var(--warn)] gap-1 whitespace-nowrap">
