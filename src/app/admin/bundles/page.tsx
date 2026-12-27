@@ -29,6 +29,7 @@ import {
   restoreBundle,
   getJaybartPackages,
   syncJaybartBundles,
+  syncDatamartBundles,
   getFulfillmentSettings,
   updateFulfillmentSettings,
   type AdminBundleItem,
