@@ -946,9 +946,9 @@ export type FulfillmentSettings = {
   requireVendorSignupFee: boolean;
   vendorSignupFeeGhs: number;
   paystackFeeRateBps: number;
-  jaybartBalance: string | null;
-};
-datamartBalance: number | string | null;
+      jaybartBalance: string | null;
+    datamartBalance: number | string | null;
+  };
 export const getFulfillmentSettings = {
   key: ["admin", "settings", "fulfillment"],
   fn: async (): Promise<FulfillmentSettings> => {
