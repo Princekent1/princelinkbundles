@@ -125,3 +125,26 @@ export async function checkBalance() {
     return null;
   }
 }
+
+export async function getPackages() {
+  const headers: Record<string, string> = {
+    "X-API-Key": process.env.DATAMART_API_KEY || "",
+    Accept: "application/json",
+  };
+  if (process.env.DATAMART_API_SECRET) {
+    headers["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  }
+  const paths = ["/packages", "/package", "/bundles", "/data-packages", "/prices"];
+  const attempts: any[] = [];
+  for (const path of paths) {
+    try {
+      const res = await fetch(`${DATAMART_BASE}${path}`, { headers, cache: "no-store" });
+      const json = await res.json().catch(() => null);
+      attempts.push({ path, status: res.status, json });
+      if (res.ok && json) return { success: true, path, data: json, attempts };
+    } catch (err) {
+      attempts.push({ path, error: err instanceof Error ? err.message : "Network error" });
+    }
+  }
+  return { success: false, attempts };
+}
