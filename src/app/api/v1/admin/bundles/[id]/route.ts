@@ -87,3 +87,30 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
     return createErrorResponse("SomethingWentWrong");
   }
 };
+export const DELETE = async (
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) => {
+  try {
+    const authUser = await getAuthUser();
+    if (!authUser)
+      return createErrorResponse("Unauthorized");
+    if (authUser.role !== "admin")
+      return createErrorResponse("Forbidden");
+
+    const { id } = await params;
+    await connectMongo();
+
+    const deleted =
+      await BundleModel.findByIdAndDelete(id);
+    if (!deleted)
+      return createErrorResponse("Bundle not found");
+
+    return Response.json({ deleted: true });
+  } catch (error) {
+    console.error(error);
+    return createErrorResponse(
+      "Failed to delete bundle"
+    );
+  }
+};
