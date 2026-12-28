@@ -214,7 +214,7 @@ export type PublicBundle = {
   network: string;
   name: string;
   validity: string;
-  validityDays: number;
+  validityDays: number;validityLabel?: string;
   priceGhs: number;
   vendorPriceGhs?: number;
  express?: boolean;// present only for approved vendor sessions
