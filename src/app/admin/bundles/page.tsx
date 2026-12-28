@@ -63,8 +63,8 @@ export default function AdminBundlesPage() {
       if (Array.isArray(v)) return v.forEach(walk);
       const capRaw = v.capacity ?? v.gb ?? v.size ??
         v.volume ?? v.data ?? v.bundleSize;
-      const priceRaw = v.price ?? v.cost ?? v.amount ??
-        v.providerPrice ?? v.sellingPrice;
+      const priceRaw = v.price ?? v.cost ??
+  v.providerPrice ?? v.sellingPrice ?? v.console_price ?? v.consolePrice;
       if (capRaw != null && priceRaw != null) {
         let gb = parseFloat(String(capRaw));
         if (gb > 200) gb = gb / 1000;
