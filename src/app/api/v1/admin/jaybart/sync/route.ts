@@ -14,23 +14,21 @@ export const POST = async () => {
 
     const pkgMap = new Map(jaybartPackages.map(p => [p.id, p]));
 
-    const bundles = await BundleModel.find({ archivedAt: nullconst pkg = pkgMap.get(bundle.jaybartPackageId) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; }); }).lean();
+    const bundles = await BundleModel.find({ archivedAt: null}).lean();/*const pkg = pkgMap.get(bundle.jaybartPackageId) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; }); }).lean();*/
 
     let updated = 0;
     let unchanged = 0;
     let unresolved = 0;
 
-    for (const bundle of bundles) {
-      const pkg = pkgMap.get(bundle.jaybartPackageId!);
+    for (const bundle of bundles) {  const pkg = pkgMap.get(bundle.jaybartPackageId!) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; })
       if (!pkg) { unresolved++; continue; }
 
       const jaybartCostGhs = Math.round(parseFloat(pkg.console_price) * 100);
-      jaybartPackageId: pkg.id,
       if (isNaN(jaybartCostGhs)) { unresolved++; continue; }
 
-      if (bundle.jaybartCostGhs === jaybartCostGhs) { unchanged++; continue; }
+      if (bundle.jaybartCostGhs === jaybartCostGhs && bundle.jaybartPackageId === pkg.id) { unchanged++; continue; }
 
-      await BundleModel.updateOne({ _id: bundle._id }, { jaybartCostGhs });
+      await BundleModel.updateOne({ _id: bundle._id }, { jaybartCostGhs, jaybartPackageId: pkg.id });
       updated++;
     }
 
