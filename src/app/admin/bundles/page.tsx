@@ -94,6 +94,13 @@ export default function AdminBundlesPage() {
       restoreBundle.fn(id),
     onSuccess: () => done("Restored"),
   });
+  const delM = useMutation({
+  mutationFn: (id: string) =>
+    deleteBundle.fn(id),
+  onSuccess: () => done("Deleted"),
+  onError: () =>
+    toast.error("Delete failed"),
+});
   const syncJ = useMutation({
     mutationFn: () => syncJaybartBundles.fn(),
     onSuccess: r => done(
