@@ -104,13 +104,11 @@ export const DELETE = async (
     const deleted =
       await BundleModel.findByIdAndDelete(id);
     if (!deleted)
-      return createErrorResponse("Bundle not found");
+            return createErrorResponse("SomethingWentWrong");
 
     return Response.json({ deleted: true });
   } catch (error) {
-    console.error(error);
-    return createErrorResponse(
-      "Failed to delete bundle"
-    );
+    console.error(error);  
+          return createErrorResponse("SomethingWentWrong"); 
   }
 };
