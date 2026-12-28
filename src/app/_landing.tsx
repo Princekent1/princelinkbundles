@@ -103,6 +103,7 @@ function QuickBuyWidget() {
                 >
                   <div>
                     <p className="font-bold text-lg" style={{ color: "var(--ink-900)" }}>{b.name}</p>
+{b.express && <p className="text-[11px] font-bold text-amber-600">⚡ EXPRESS</p>}
                     <p className="text-xs" style={{ color: "var(--ink-500)" }}>{b.validity}</p>
                   </div>
                   <p className="font-bold" style={{ color: "var(--ink-900)" }}>{ghsp(b.priceGhs)}</p>
