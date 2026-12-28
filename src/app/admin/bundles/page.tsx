@@ -70,7 +70,7 @@ export default function AdminBundlesPage() {
       jaybartNetworkId: null,
     } as any),
     onSuccess: () => done(
-      provider === "jaybart" ? "Created. Tap Sync Jaybart." : "Created. Tap Sync Datamart."
+      provider === "jaybart" ? "Created. Tap Sync Jaybart." : "Created. Tap Sync Datamart."),
     onError: () => toast.error("Create failed"),
   });
   const editM = useMutation({
