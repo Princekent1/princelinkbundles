@@ -295,6 +295,16 @@ export default function AdminBundlesPage() {
                     Archive
                   </Button>
                 )}
+                <Button
+  variant="destructive"
+  disabled={delM.isPending}
+  onClick={() => {
+    if (confirm("Delete permanently?"))
+      delM.mutate(b._id);
+  }}
+>
+  Delete
+</Button>
               </div>
             </Card>
           ))}
