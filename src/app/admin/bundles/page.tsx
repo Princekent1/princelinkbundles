@@ -244,7 +244,7 @@ jaybartNetworkId: null,
       value={p.gb}>
       {p.gb}GB - GHS {p.price}
     </option>))}
-</select></div><p className="text-xs">{provider} / {net} / count: {providerPkgs.length}</p><div><Label>Volume GB</Label>
+</select></div><p className="text-xs break-all">{provider} / {net} / count: {providerPkgs.length} / {JSON.stringify(pkgQ.data ?? null).slice(0,600)}</p><div><Label>Volume GB</Label>
               <Input type="number" step="0.5"
                 value={gb}
                 onChange={e =>
