@@ -5,7 +5,7 @@ export type Bundle = {
   name: string;
   volumeMb: number;
   validityDays: number;
-  priceGhs: number;
+  priceGhs: number;  validityLabel?: string | null;
   vendorPriceGhs?: number | null;
   sortOrder: number;
   jaybartPackageId?: number | null;
@@ -34,7 +34,7 @@ const schema = new mongoose.Schema<Bundle>(
     },
     name: { type: String, required: true },
     volumeMb: { type: Number, required: true },
-    validityDays: { type: Number, required: true },
+    validityDays: { type: Number, required: true },    validityLabel: { type: String, default: null },
     priceGhs: { type: Number, required: true },
     vendorPriceGhs: { type: Number, default: null },
     sortOrder: { type: Number, default: 0 },
