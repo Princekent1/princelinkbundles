@@ -256,7 +256,9 @@ jaybartNetworkId: null,
                 onChange={e =>
                   setDays(e.target.value)} />
             </div>
-            <div><Label>Public price GHS</Label>
+            <div><Label>Validity label</Label>
+<Input placeholder="e.g. 30 Days" value={label} onChange={e => setLabel(e.target.value)} />
+</div><div><Label>Public price GHS</Label>
               <Input type="number" step="0.01"
                 value={price}
                 onChange={e =>
@@ -321,7 +323,7 @@ jaybartNetworkId: null,
       placeholder="Validity days"
       value={eDays}
       onChange={(e) => setEDays(e.target.value)}
-    />
+    /><Input placeholder="Validity label e.g. 30 Days" value={eLabel} onChange={(e) => setELabel(e.target.value)} />
     <div className="flex gap-2">
       <Button
         disabled={editM.isPending}
@@ -347,7 +349,7 @@ jaybartNetworkId: null,
                             b.vendorPriceGhs / 100)
                         : "");
                     setEDays(
-                      String(b.validityDays));
+                      String(b.validityDays));setELabel(b.validityLabel ?? "");
                   }}>
                   Edit
                 </Button>
