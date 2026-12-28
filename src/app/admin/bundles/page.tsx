@@ -72,8 +72,9 @@ export default function AdminBundlesPage() {
           .toLowerCase().replace(/[^a-z]/g, "");
         const price = parseFloat(String(priceRaw));
         if (gb > 0 && price > 0 &&
-          (!nw || nw.includes(net) ||
-           (net === "airteltigo" && nw.includes("airtel"))))
+  (!nw || nw.includes(net) ||
+  (net === "airteltigo" &&
+  (nw.includes("airtel") || nw.startsWith("at")))))
           out.push({ gb, price,
             id: v.id ?? v.packageId ?? v.code ?? v._id ?? "" });
       }
