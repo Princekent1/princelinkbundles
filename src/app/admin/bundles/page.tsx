@@ -232,6 +232,40 @@ export default function AdminBundlesPage() {
                   <Badge>Not mapped</Badge>
                 )}
               </div>
+              {edit?._id === b._id && (
+  <div className="my-3 space-y-2 rounded-lg border p-3">
+    <div className="font-bold">Edit bundle</div>
+    <Input
+      type="number"
+      placeholder="Price GHS"
+      value={ePrice}
+      onChange={(e) => setEPrice(e.target.value)}
+    />
+    <Input
+      type="number"
+      placeholder="Vendor price GHS"
+      value={eVendor}
+      onChange={(e) => setEVendor(e.target.value)}
+    />
+    <Input
+      type="number"
+      placeholder="Validity days"
+      value={eDays}
+      onChange={(e) => setEDays(e.target.value)}
+    />
+    <div className="flex gap-2">
+      <Button
+        disabled={editM.isPending}
+        onClick={() => editM.mutate()}
+      >
+        {editM.isPending ? "Saving..." : "Save"}
+      </Button>
+      <Button variant="outline" onClick={() => setEdit(null)}>
+        Cancel
+      </Button>
+    </div>
+  </div>
+)}
               <div className="flex gap-2">
                 <Button variant="outline"
                   onClick={() => {
