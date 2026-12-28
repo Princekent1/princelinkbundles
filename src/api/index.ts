@@ -684,6 +684,17 @@ export const restoreBundle = {
   },
 };
 
+export const deleteBundle = {
+  fn: async (id: string): Promise<{ deleted: boolean }> => {
+    try {
+      const res = await apiClient.delete(`/api/v1/admin/bundles/${id}`);
+      return res.data;
+    } catch (error) {
+      return throwError(error as ApiError);
+    }
+  },
+};
+
 // ─── Order Lookup ────────────────────────────────────────────────────────────
 
 export type OrderLookupResult = {
