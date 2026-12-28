@@ -36,7 +36,8 @@ export default function AdminBundlesPage() {
     useState<AdminBundleItem | null>(null);
   const [ePrice, setEPrice] = useState("");
   const [eVendor, setEVendor] = useState(""); const [provider, setProvider] = useState("jaybart");
-  const [eDays, setEDays] = useState("");  const settings = useQuery({
+  const [eDays, setEDays] = useState("");const [label, setLabel] = useState("");
+const [eLabel, setELabel] = useState("");  const settings = useQuery({
     queryKey: getFulfillmentSettings.key,
     queryFn: () => getFulfillmentSettings.fn(),
   });
@@ -96,7 +97,7 @@ export default function AdminBundlesPage() {
       network: net,
       volumeMb: Math.round(
         parseFloat(gb) * 1024),
-      validityDays: parseInt(days, 10),
+      validityDays: parseInt(days, 10),validityLabel: label.trim() || null,
       priceGhs: Math.round(
         parseFloat(price) * 100),
       vendorPriceGhs: vendor ? Math.round(
@@ -123,7 +124,7 @@ jaybartNetworkId: null,
           parseFloat(ePrice) * 100),
         vendorPriceGhs: eVendor ? Math.round(
           parseFloat(eVendor) * 100) : null,
-        validityDays: parseInt(eDays, 10),
+        validityDays: parseInt(eDays, 10),validityLabel: eLabel.trim() || null,
       } as any),
     onSuccess: () => { setEdit(null); done("Updated"); },
     onError: () => toast.error("Update failed"),
@@ -279,7 +280,7 @@ jaybartNetworkId: null,
                 {b.name} · {b.volumeMb / 1024} GB
               </div>
               <div className="text-sm">
-                {b.validityDays} days · Public{" "}
+{b.validityLabel || `${b.validityDays} days`} · Public{" "}
                 {ghsp(b.priceGhs)} · Vendor{" "}
                 {b.vendorPriceGhs != null
                   ? ghsp(b.vendorPriceGhs) : "-"}
