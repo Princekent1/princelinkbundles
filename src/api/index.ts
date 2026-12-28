@@ -216,7 +216,8 @@ export type PublicBundle = {
   validity: string;
   validityDays: number;
   priceGhs: number;
-  vendorPriceGhs?: number; // present only for approved vendor sessions
+  vendorPriceGhs?: number;
+ express?: boolean;// present only for approved vendor sessions
 };
 
 export type PublicBundlesData = { bundles: PublicBundle[] };
