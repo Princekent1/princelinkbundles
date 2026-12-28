@@ -917,7 +917,18 @@ export type JaybartPackage = {
   status: string;
   network: string;
 };
-
+export const getDatamartPackages = {
+  fn: async (): Promise<any> => {
+    try {
+      const res = await apiClient.get(
+        "/api/v1/admin/datamart/packages"
+      );
+      return res.data;
+    } catch (error) {
+      return throwError(error as ApiError);
+    }
+  },
+};
 export const getJaybartPackages = {
   key: ["admin", "jaybart", "packages"],
   fn: async (): Promise<{ packages: JaybartPackage[] }> => {
