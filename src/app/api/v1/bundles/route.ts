@@ -37,6 +37,7 @@ export const GET = async (req: NextRequest) => {
         validityDays: b.validityDays,
         priceGhs: b.priceGhs,
         sortOrder: b.sortOrder,
+        express: b.datamartCostGhs != null,
         ...(isVendor && b.vendorPriceGhs != null && { vendorPriceGhs: b.vendorPriceGhs }),
       })),
     });
