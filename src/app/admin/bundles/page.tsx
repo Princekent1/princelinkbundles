@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { ghsp } from "@/lib/data";
 import {
   getAdminBundles, createBundle, updateBundle,
-  archiveBundle, restoreBundle,
+  archiveBundle, restoreBundle, deleteBundle,
   syncJaybartBundles, syncDatamartBundles,
   getFulfillmentSettings,
   updateFulfillmentSettings,
