@@ -12,7 +12,7 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
 
     const { id } = await params;
     const body = await req.json().catch(() => ({}));
-    const { priceGhs, vendorPriceGhs, jaybartPackageId, jaybartNetworkId, displayName, validityDays } = body;
+    const { priceGhs, vendorPriceGhs, jaybartPackageId, jaybartNetworkId, displayName, validityDays, validityLabel } = body;
 
     const update: Record<string, unknown> = {};
 
@@ -34,7 +34,9 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
 
     if (typeof displayName === "string") {
       update.displayName = displayName.trim() || null;
-    }
+    }if (typeof validityLabel === "string") {
+  update.validityLabel = validityLabel.trim() || null;
+}
 
     if (validityDays !== undefined) {
       if (!Number.isInteger(validityDays) || validityDays <= 0) {
@@ -76,7 +78,7 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
       name: effectiveBundleName(bundle),
       displayName: bundle.displayName ?? "",
       volumeMb: bundle.volumeMb,
-      validityDays: bundle.validityDays,
+      validityDays: bundle.validityDays,validityLabel: bundle.validityLabel ?? "",
       priceGhs: bundle.priceGhs,
       vendorPriceGhs: bundle.vendorPriceGhs ?? null,
       sortOrder: bundle.sortOrder,
