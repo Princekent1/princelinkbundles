@@ -35,7 +35,7 @@ export default function AdminBundlesPage() {
   const [edit, setEdit] =
     useState<AdminBundleItem | null>(null);
   const [ePrice, setEPrice] = useState("");
-  const [eVendor, setEVendor] = useState("");
+  const [vendor, setVendor] = useState(""); const [provider, setProvider] = useState("jaybart");
   const [eDays, setEDays] = useState("");  const settings = useQuery({
     queryKey: getFulfillmentSettings.key,
     queryFn: () => getFulfillmentSettings.fn(),
@@ -66,11 +66,11 @@ export default function AdminBundlesPage() {
         parseFloat(price) * 100),
       vendorPriceGhs: vendor ? Math.round(
         parseFloat(vendor) * 100) : null,
-      jaybartPackageId: null,
+      provider, jaybartPackageId: null,
       jaybartNetworkId: null,
     } as any),
     onSuccess: () => done(
-      "Created. Tap Sync Datamart."),
+      provider === "jaybart" ? "Created. Tap Sync Jaybart." : "Created. Tap Sync Datamart."
     onError: () => toast.error("Create failed"),
   });
   const editM = useMutation({
@@ -176,7 +176,7 @@ export default function AdminBundlesPage() {
             New {net} bundle
           </h2>
           <div className="grid gap-3">
-            <div><Label>Volume GB</Label>
+            <div><Label>Provider site</Label><select className="w-full border rounded-md p-2 bg-background" value={provider} onChange={e => setProvider(e.target.value)}><option value="jaybart">Jaybart</option><option value="datamart">Datamart</option></select></div><div><Label>Volume GB</Label>
               <Input type="number" step="0.5"
                 value={gb}
                 onChange={e =>
