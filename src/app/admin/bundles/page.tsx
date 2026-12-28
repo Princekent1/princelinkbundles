@@ -14,7 +14,7 @@ import {
   getAdminBundles, createBundle, updateBundle,
   archiveBundle, restoreBundle, deleteBundle,
   syncJaybartBundles, syncDatamartBundles,
-  getFulfillmentSettings,
+  getFulfillmentSettings,  getJaybartPackages, getDatamartPackages,
   updateFulfillmentSettings,
   type AdminBundleItem,
 } from "@/api";
@@ -50,6 +50,40 @@ export default function AdminBundlesPage() {
   });
   const bundles = (q.data?.bundles ?? [])
     .filter(b => b.network === net);
+  const pkgQ = useQuery({
+    queryKey: ["provider-packages", provider],
+    queryFn: () => provider === "jaybart"
+      ? getJaybartPackages.fn()
+      : getDatamartPackages.fn(),
+  });
+  const providerPkgs: any[] = (() => {
+    const out: any[] = [];
+    const walk = (v: any) => {
+      if (!v || typeof v !== "object") return;
+      if (Array.isArray(v)) return v.forEach(walk);
+      const capRaw = v.capacity ?? v.gb ?? v.size ??
+        v.volume ?? v.data ?? v.bundleSize;
+      const priceRaw = v.price ?? v.cost ?? v.amount ??
+        v.providerPrice ?? v.sellingPrice;
+      if (capRaw != null && priceRaw != null) {
+        let gb = parseFloat(String(capRaw));
+        if (gb > 200) gb = gb / 1000;
+        const nw = String(v.network ?? v.networkName ?? "")
+          .toLowerCase().replace(/[^a-z]/g, "");
+        const price = parseFloat(String(priceRaw));
+        if (gb > 0 && price > 0 &&
+          (!nw || nw.includes(net) ||
+           (net === "airteltigo" && nw.includes("airtel"))))
+          out.push({ gb, price,
+            id: v.id ?? v.packageId ?? v.code ?? v._id ?? "" });
+      }
+      Object.values(v).forEach(walk);
+    };
+    walk(pkgQ.data);
+    return out.filter((p, i) => out.findIndex(x =>
+      x.gb === p.gb && x.price === p.price) === i)
+      .sort((a, b) => a.gb - b.gb);
+  })();
   const done = (m: string) => {
     toast.success(m);
     qc.invalidateQueries({
@@ -66,8 +100,16 @@ export default function AdminBundlesPage() {
         parseFloat(price) * 100),
       vendorPriceGhs: vendor ? Math.round(
         parseFloat(vendor) * 100) : null,
-      provider, jaybartPackageId: null,
-      jaybartNetworkId: null,
+      provider,
+jaybartPackageId: provider === "jaybart"
+  ? (providerPkgs.find(p =>
+      p.gb === parseFloat(gb))?.id || null)
+  : null,
+datamartPackageId: provider === "datamart"
+  ? (providerPkgs.find(p =>
+      p.gb === parseFloat(gb))?.id || null)
+  : null,
+jaybartNetworkId: null,
     } as any),
     onSuccess: () => done(
       provider === "jaybart" ? "Created. Tap Sync Jaybart." : "Created. Tap Sync Datamart."),
@@ -183,7 +225,26 @@ export default function AdminBundlesPage() {
             New {net} bundle
           </h2>
           <div className="grid gap-3">
-            <div><Label>Provider site</Label><select className="w-full border rounded-md p-2 bg-background" value={provider} onChange={e => setProvider(e.target.value)}><option value="jaybart">Jaybart</option><option value="datamart">Datamart</option></select></div><div><Label>Volume GB</Label>
+            <div><Label>Provider site</Label><select className="w-full border rounded-md p-2 bg-background" value={provider} onChange={e => setProvider(e.target.value)}><option value="jaybart">Jaybart</option><option value="datamart">Datamart</option></select></div><div><Label>Provider package</Label>
+<select className="w-full border rounded-md p-2 bg-background"
+  value={gb}
+  onChange={e => {
+    const p = providerPkgs.find(x =>
+      String(x.gb) === e.target.value);
+    if (p) { setGb(String(p.gb));
+      setVendor(String(p.price)); }
+  }}>
+  <option value="">{pkgQ.isLoading
+    ? "Loading packages..."
+    : providerPkgs.length
+      ? "Select package"
+      : "No packages found"}</option>
+  {providerPkgs.map(p => (
+    <option key={p.gb + "-" + p.price}
+      value={p.gb}>
+      {p.gb}GB - GHS {p.price}
+    </option>))}
+</select></div><div><Label>Volume GB</Label>
               <Input type="number" step="0.5"
                 value={gb}
                 onChange={e =>
