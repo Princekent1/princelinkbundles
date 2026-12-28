@@ -35,7 +35,7 @@ export default function AdminBundlesPage() {
   const [edit, setEdit] =
     useState<AdminBundleItem | null>(null);
   const [ePrice, setEPrice] = useState("");
-  const [vendor, setVendor] = useState(""); const [provider, setProvider] = useState("jaybart");
+  const [eVendor, setEVendor] = useState(""); const [provider, setProvider] = useState("jaybart");
   const [eDays, setEDays] = useState("");  const settings = useQuery({
     queryKey: getFulfillmentSettings.key,
     queryFn: () => getFulfillmentSettings.fn(),
