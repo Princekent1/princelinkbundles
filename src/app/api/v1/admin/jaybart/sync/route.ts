@@ -20,7 +20,7 @@ export const POST = async () => {
     let unchanged = 0;
     let unresolved = 0;
 
-    for (const bundle of bundles) {  bundle.network = bundle.network.toLowerCase() as typeof bundle.network;const bundle of bundles) {  const pkg = pkgMap.get(bundle.jaybartPackageId!) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; })
+    for (const bundle of bundles) {  bundle.network = bundle.network.toLowerCase() as typeof bundle.network;const bundle of bundles) {  const pkg = pkgMap.get(bundle.jaybartPackageId!) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; }) { bundle.network = bundle.network.toLowerCase() as typeof bundle.network; const pkg = pkgMap.get(bundle.jaybartPackageId!) ?? jaybartPackages.find(p => { const n = p.network.toLowerCase(); const netOk = bundle.network === "mtn" ? n.includes("mtn") : bundle.network === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo"); return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === bundle.volumeMb; });
       if (!pkg) { unresolved++; continue; }
 
       const jaybartCostGhs = Math.round(parseFloat(pkg.console_price) * 100);
