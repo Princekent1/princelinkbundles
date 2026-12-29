@@ -5,7 +5,8 @@ import { getAuthUser } from "@/lib/get-auth-user";
 import { getSettings } from "@/lib/models/settings";
 import { type NextRequest } from "next/server";
 
-const VALID_NETWORKS = ["mtn", "telecel", "airteltigo"] as const;
+const VALID_NETWORKS = ["mtn", "mashup", "telecel",
+"airteltigo"] as const;
 
 export const GET = async (req: NextRequest) => {
   try {
