@@ -955,7 +955,7 @@ export const syncJaybartBundles = {
   },
 };
 export const syncDatamartBundles = {
-  fn: async (): Promise<{ updated: number; unchanged: number; unresolved: number }> => {
+    fn: async (): Promise<{ updated: number; unchanged: number; unresolved: number; groups?: string[] }> => {
     try {
       const res = await apiClient.post("/api/v1/admin/datamart/sync");
       return res.data;
