@@ -60,8 +60,8 @@ export default function BundlesPage() {
           {isLoading ? "Loading packages…" : `${bundles.length} package${bundles.length !== 1 ? "s" : ""} available.`}
         </p>
         <div className="flex gap-2 mb-5 rounded-2xl bg-[var(--ink-100)] p-1.5">
-<button type="button" onClick={() => { setTab("regular"); setSel(bundles.find(b => !b.express)?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "regular" ? "bg-white shadow" : "text-[var(--ink-500)]"}`}>Regular Data</button>
-<button type="button" onClick={() => { setTab("express"); setSel(bundles.find(b => b.express)?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "express" ? "bg-amber-400 text-white shadow" : "text-[var(--ink-500)]"}`}>⚡ Express Data</button>
+<button type="button" onClick={() => { setTab("regular"); setSel([...bundles].filter(b => !b.express).sort((a, b) => a.priceGhs - b.priceGhs)[0]?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "regular" ? "bg-white shadow" : "text-[var(--ink-500)]"}`}>Regular Data</button>
+<button type="button" onClick={() => { setTab("express"); setSel([...bundles].filter(b => b.express).sort((a, b) => a.priceGhs - b.priceGhs)[0]?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "express" ? "bg-amber-400 text-white shadow" : "text-[var(--ink-500)]"}`}>⚡ Express Data</button>
 </div>
 
         {isLoading ? (
