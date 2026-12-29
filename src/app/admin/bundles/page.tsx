@@ -161,10 +161,10 @@ jaybartNetworkId: null,
   });
   const syncD = useMutation({
     mutationFn: () => syncDatamartBundles.fn(),
-    onSuccess: r => done(
-      "Datamart " + r.updated + " updated, " +
-      r.unchanged + " unchanged, " +
-      r.unresolved + " unresolved"),
+          onSuccess: r => done(
+        "Datamart " + r.updated + " updated, " +
+        r.unchanged + " unchanged, " +
+        r.unresolved + " unresolved | " + (r.groups || []).join(", ")),
     onError: () => toast.error("Datamart failed"),
   });
   const toggleM = useMutation({
