@@ -32,12 +32,12 @@ export default function BundlesPage() {
 
   useEffect(() => {
     if (bundles.length && !sel) {
-      setSel((bundles.find(b => b.express) ?? bundles[0])?._id ?? null);
+      setSel((bundles.find(b => !b.express) ?? bundles[0])?._id ?? null);
   } }, [bundles, sel]);
 
   const selected = bundles.find(b => b._id === sel) ?? bundles[0];
   const networkLabel = NETWORK_LABELS[networkId] ?? networkId.toUpperCase();
-const shown = bundles.filter(b => tab === "regular" ? b.express : !b.express);
+const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);
   return (
     <div className="min-h-screen bg-[var(--ink-50)]">
       <VendorFlowBar />
