@@ -8,7 +8,7 @@ export type Order = {
   customerEmail?: string | null;
   bundleId: mongoose.Types.ObjectId;
   bundleNameSnapshot: string;
-  networkSnapshot: "mtn" | "telecel" | "airteltigo";
+  networkSnapshot: "mtn" | "mashup" | "telecel" | "airteltigo";
   amountGhs: number; // pesewas
   priceType?: "public" | "vendor"; // which pricing tier was applied
   processingFeeGhs?: number;
@@ -44,7 +44,7 @@ const schema = new mongoose.Schema<Order>(
     customerEmail: { type: String, default: null },
     bundleId: { type: mongoose.Schema.Types.ObjectId, ref: "Bundle", required: true },
     bundleNameSnapshot: { type: String, required: true },
-    networkSnapshot: { type: String, enum: ["mtn", "telecel", "airteltigo"], required: true },
+    networkSnapshot: { type: String, enum: ["mtn", "mashup", "telecel", "airteltigo"], required: true },
     amountGhs: { type: Number, required: true }, // pesewas
     priceType: { type: String, enum: ["public", "vendor"], default: null },
     processingFeeGhs: { type: Number, default: 0 },
