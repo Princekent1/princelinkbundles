@@ -38,7 +38,7 @@ validityDays: b.validityDays,
 validityLabel: b.validityLabel ?? "",
         priceGhs: b.priceGhs,
         sortOrder: b.sortOrder,
-        express: b.datamartCostGhs != null,
+        express: b.jaybartPackageId == null,
         ...(isVendor && b.vendorPriceGhs != null && { vendorPriceGhs: b.vendorPriceGhs }),
       })),
     });
