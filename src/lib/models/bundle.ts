@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 export type Bundle = {
-  network: "mtn" | "telecel" | "airteltigo";
+  network: "mtn" | "mashup" | "telecel" | "airteltigo";
   name: string;
   volumeMb: number;
   validityDays: number;
@@ -29,7 +29,7 @@ const schema = new mongoose.Schema<Bundle>(
   {
     network: {
       type: String,
-      enum: ["mtn", "telecel", "airteltigo"],
+      enum: ["mtn", "mashup", "telecel", "airteltigo"],
       required: true,
     },
     name: { type: String, required: true },
