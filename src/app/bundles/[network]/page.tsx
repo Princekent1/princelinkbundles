@@ -68,9 +68,9 @@ export default function BundlesPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {bundles.map((b: PublicBundle) => {
+            {[...bundles].sort((a, b) => Number(!!b.express) - Number(!!a.express)).map((b: PublicBundle, i, arr) => {
               const active = sel === b._id;
-              return (
+              return (<>{i === 0 && b.express && (<div className="pt-1 text-xs font-bold uppercase tracking-wider text-amber-600">⚡ Express</div>)}{!b.express && (i === 0 || arr[i - 1].express) && (<div className="pt-3 text-xs font-bold uppercase tracking-wider text-[var(--ink-500)]">Regular Bundles</div>)}
                 <label
                   key={b._id}
                   className={`flex items-center gap-3.5 p-4 rounded-2xl cursor-pointer transition-colors ${
@@ -100,7 +100,7 @@ export default function BundlesPage() {
                     }}
                   />
                 </label>
-              );
+              </>);
             })}
           </div>
         )}
