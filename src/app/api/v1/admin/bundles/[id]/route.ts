@@ -12,7 +12,7 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
 
     const { id } = await params;
     const body = await req.json().catch(() => ({}));
-    const { priceGhs, vendorPriceGhs, jaybartPackageId, jaybartNetworkId, displayName, validityDays, validityLabel } = body;
+    const { priceGhs, vendorPriceGhs, jaybartPackageId, jaybartNetworkId, displayName, validityDays, validityLabel , jaybartCostGhs, datamartCostGhs} = body;
 
     const update: Record<string, unknown> = {};
 
@@ -53,7 +53,8 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
       update.jaybartNetworkId = jaybartPackageId === null ? null : (jaybartNetworkId ?? null);
     }
 
-    if (!Object.keys(update).length) {
+    if ("jaybartCostGhs" in body) update.jaybartCostGhs = jaybartCostGhs;
+if ("datamartCostGhs" in body) update.datamartCostGhs = datamartCostGhs;if (!Object.keys(update).length) {
       return Response.json({ message: "Nothing to update" }, { status: 400 });
     }
 
