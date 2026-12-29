@@ -72,7 +72,7 @@ export default function BundlesPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {[...bundles].filter(b => tab === "express" ? b.express : !b.express).sort((a, b) => a.price - b.price).map((b: PublicBundle, i, arr) => {
+            {[...bundles].filter(b => tab === "express" ? b.express : !b.express).sort((a, b) => a.priceGhs - b.priceGhs).map((b: PublicBundle, i, arr) => {
               const active = sel === b._id;
               return (<>
                 <label
