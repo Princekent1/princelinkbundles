@@ -28,11 +28,11 @@ export default function BundlesPage() {
   });
 
   const bundles = data?.bundles ?? [];
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);const [tab, setTab] = useState<"regular" | "express">("regular");
 
   useEffect(() => {
     if (bundles.length && !sel) {
-      setSel(bundles[0]?._id ?? null);
+      setSel((bundles.find(b => !b.express) ?? bundles[0])?._id ?? null);
     }
   }, [bundles, sel]);
 
@@ -59,6 +59,10 @@ export default function BundlesPage() {
         <p className="text-[var(--ink-500)] mt-2 mb-5">
           {isLoading ? "Loading packages…" : `${bundles.length} package${bundles.length !== 1 ? "s" : ""} available.`}
         </p>
+        <div className="flex gap-2 mb-5 rounded-2xl bg-[var(--ink-100)] p-1.5">
+<button type="button" onClick={() => { setTab("regular"); setSel(bundles.find(b => !b.express)?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "regular" ? "bg-white shadow" : "text-[var(--ink-500)]"}`}>Regular Data</button>
+<button type="button" onClick={() => { setTab("express"); setSel(bundles.find(b => b.express)?._id ?? null); }} className={`flex-1 py-2.5 rounded-xl text-sm font-bold ${tab === "express" ? "bg-amber-400 text-white shadow" : "text-[var(--ink-500)]"}`}>⚡ Express Data</button>
+</div>
 
         {isLoading ? (
           <div className="flex flex-col gap-2.5">
@@ -68,9 +72,9 @@ export default function BundlesPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {[...bundles].sort((a, b) => Number(!!b.express) - Number(!!a.express)).map((b: PublicBundle, i, arr) => {
+            {[...bundles].filter(b => tab === "express" ? b.express : !b.express).sort((a, b) => Number(!!b.express) - Number(!!a.express) || a.dataGB - b.dataGB).map((b: PublicBundle, i, arr) => {
               const active = sel === b._id;
-              return (<>{i === 0 && b.express && (<div className="pt-1 text-xs font-bold uppercase tracking-wider text-amber-600">⚡ Express</div>)}{!b.express && (i === 0 || arr[i - 1].express) && (<div className="pt-3 text-xs font-bold uppercase tracking-wider text-[var(--ink-500)]">Regular Bundles</div>)}
+              return (<>
                 <label
                   key={b._id}
                   className={`flex items-center gap-3.5 p-4 rounded-2xl cursor-pointer transition-colors ${
