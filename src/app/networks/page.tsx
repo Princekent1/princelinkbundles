@@ -11,7 +11,7 @@ import { ghsp } from "@/lib/data";
 import { VendorFlowBar } from "@/components/ui/vendor-flow-bar";
 
 const NETWORKS = [
-  { id: "mtn",        label: "MTN" },
+  { id: "mtn",        label: "MTN" },  { id: "mashup", label: "MTN Mashup" },
   { id: "telecel",    label: "Telecel" },
   { id: "airteltigo", label: "AirtelTigo" },
 ] as const;
