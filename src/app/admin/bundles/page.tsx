@@ -20,7 +20,7 @@ import {
 } from "@/api";
 import toast from "react-hot-toast";
 const NETWORKS = [
-  { id: "mtn", label: "MTN" },
+  { id: "mtn", label: "MTN" },  { id: "mashup", label: "MTN Mashup" },
   { id: "telecel", label: "Telecel" },
   { id: "airteltigo", label: "AirtelTigo" },
 ];
@@ -80,7 +80,7 @@ const bundles = [...jaybartBundles, ...datamartBundles];
           .toLowerCase().replace(/[^a-z]/g, "");
         const price = parseFloat(String(priceRaw));
         if (gb > 0 && price > 0 &&
-  (!nw || nw.includes(net) ||
+  (!nw || nw.includes(net) && !(net === "mtn" && nw.includes("mashup")) ||
   (net === "airteltigo" &&
   (nw.includes("airtel") || nw.startsWith("at")))))
           out.push({ gb, price,
