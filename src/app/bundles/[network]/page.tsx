@@ -85,7 +85,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);
                   <input type="radio" name="bundle" checked={active} onChange={() => setSel(b._id)} className="hidden" />
                   <div className="flex-1">
                     <div className="bh-display text-[22px]">{b.name}</div>
-{b.express && <div className="text-[11px] font-bold text-amber-600 mt-1">⚡ EXPRESS</div>}
+{!b.express && <div className="text-[11px] font-bold text-amber-600 mt-1">⚡ EXPRESS</div>}
                     <div className="text-[13px] text-[var(--ink-500)] mt-0.5">Valid for {b.validity}</div>
                   </div>
                   {b.vendorPriceGhs != null ? (
