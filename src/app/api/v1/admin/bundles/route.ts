@@ -39,7 +39,7 @@ export const POST = async (req: Request) => {
     if (!authUser) return createErrorResponse("Unauthorized");
     if (authUser.role !== "admin") return createErrorResponse("Forbidden");
     const body = await req.json().catch(() => ({}));
-    const { network, volumeMb, validityDays, validityLabel, priceGhs, vendorPriceGhs, sortOrder, jaybartPackageId, jaybartNetworkId } = body;
+    const { network, volumeMb, validityDays, validityLabel, priceGhs, vendorPriceGhs, sortOrder, jaybartPackageId, jaybartNetworkId , jaybartCostGhs, datamartCostGhs} = body;
     if (!VALID_NETWORKS.includes(network)) return createErrorResponse("ValidationError", "network must be mtn, telecel, or airteltigo");
     if (!Number.isInteger(volumeMb) || volumeMb <= 0) return createErrorResponse("ValidationError", "volumeMb must be a positive integer");
     if (!Number.isInteger(validityDays) || validityDays <= 0) return createErrorResponse("ValidationError", "validityDays must be a positive integer");
@@ -48,7 +48,7 @@ export const POST = async (req: Request) => {
     if (jaybartPackageId != null && !Number.isInteger(jaybartPackageId)) return createErrorResponse("ValidationError", "jaybartPackageId must be an integer");
     if (jaybartNetworkId != null && !Number.isInteger(jaybartNetworkId)) return createErrorResponse("ValidationError", "jaybartNetworkId must be an integer");
     await connectMongo();
-    const bundle: any = await BundleModel.create({ network, name: effectiveBundleName({ volumeMb }), volumeMb, validityDays, priceGhs,validityLabel: typeof validityLabel === "string" && validityLabel.trim() ? validityLabel.trim() : null, vendorPriceGhs: vendorPriceGhs ?? null, sortOrder: typeof sortOrder === "number" ? sortOrder : 0, jaybartPackageId: jaybartPackageId ?? null, jaybartNetworkId: jaybartNetworkId ?? null });
+    const bundle: any = await BundleModel.create({ network, name: effectiveBundleName({ volumeMb }), volumeMb, validityDays, priceGhs,validityLabel: typeof validityLabel === "string" && validityLabel.trim() ? validityLabel.trim() : null, vendorPriceGhs: vendorPriceGhs ?? null, sortOrder: typeof sortOrder === "number" ? sortOrder : 0, jaybartPackageId: jaybartPackageId ?? null, jaybartNetworkId: jaybartNetworkId ?? null , jaybartCostGhs: jaybartCostGhs ?? null, datamartCostGhs: datamartCostGhs ?? null});
     return Response.json({
       _id: bundle._id.toString(), network: bundle.network, name: effectiveBundleName(bundle), displayName: bundle.displayName ?? "",
       volumeMb: bundle.volumeMb, validityDays: bundle.validityDays,validityLabel: bundle.validityLabel ?? "", priceGhs: bundle.priceGhs, vendorPriceGhs: bundle.vendorPriceGhs ?? null,
