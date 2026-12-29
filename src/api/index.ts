@@ -603,7 +603,8 @@ export type AdminBundleItem = {
   jaybartNetworkId: number | null;
   jaybartCostGhs: number | null;  datamartCostGhs: number | null;
   archivedAt: string | null;
-  createdAt: string;
+  createdAt: string;validityLabel: string | null;
+express: boolean;
 };
 
 export type AdminBundlesData = {
