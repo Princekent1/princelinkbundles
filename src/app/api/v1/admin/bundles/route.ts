@@ -4,7 +4,7 @@ import { BundleModel } from "@/lib/models/bundle";
 import { effectiveBundleName } from "@/lib/bundle-name";
 import connectMongo from "@/lib/mongo";
 import { type NextRequest } from "next/server";
-const VALID_NETWORKS = ["mtn", "telecel", "airteltigo"] as const;
+const VALID_NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"] as const;
 export const GET = async (req: NextRequest) => {
   try {
     const authUser = await getAuthUser();
@@ -19,7 +19,7 @@ export const GET = async (req: NextRequest) => {
       BundleModel.find(filter).sort({ network: 1, sortOrder: 1 }).lean(),
       BundleModel.aggregate([{ $group: { _id: { network: "$network", status: { $cond: [{ $ifNull: ["$archivedAt", false] }, "archived", "active"] } }, count: { $sum: 1 } } }]),
     ]);
-    const countsMap: Record<string, Record<string, number>> = { active: { mtn: 0, telecel: 0, airteltigo: 0 }, archived: { mtn: 0, telecel: 0, airteltigo: 0 } };
+    const countsMap: Record<string, Record<string, number>> = { active: { mtn: 0, mashup: 0, telecel: 0, airteltigo: 0 }, archived: { mtn: 0, mashup: 0, telecel: 0, airteltigo: 0 } };
     for (const c of counts) countsMap[c._id.status][c._id.network] = c.count;
     return Response.json({
       bundles: bundles.map((b: any) => ({
