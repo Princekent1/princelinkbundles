@@ -31,7 +31,7 @@ export async function tryAutoSend(
         const net = (network ?? "").toLowerCase();
         const pkg = pkgs.find(p => {
           const n = p.network.toLowerCase();
-          const netOk = net === "mtn" ? n.includes("mtn") : net === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo");
+          const netOk = net === "mashup" ? n.includes("mash") : net === "mtn" ? n.includes("mtn") && !n.includes("mash") : net === "telecel" ? n.includes("telecel") || n.includes("vodafone") : n.includes("airtel") || n.includes("tigo");
           return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === Math.round((capacityGb ?? 0) * 1024);
         });
         if (!pkg) throw new Error("No Jaybart package for " + network + " " + capacityGb + "GB");
