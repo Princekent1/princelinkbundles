@@ -49,8 +49,15 @@ const [eLabel, setELabel] = useState("");  const settings = useQuery({
     queryFn: () => getAdminBundles.fn(
       undefined, view as any),
   });
-  const bundles = (q.data?.bundles ?? [])
-    .filter(b => b.network === net);
+  const allBundles = (q.data?.bundles ?? [])
+  .filter((b: any) => b.network === net);
+const jaybartBundles = allBundles.filter(
+  (b: any) => b.jaybartPackageId != null
+);
+const datamartBundles = allBundles.filter(
+  (b: any) => b.jaybartPackageId == null
+);
+const bundles = [...jaybartBundles, ...datamartBundles];
   const pkgQ = useQuery({
     queryKey: ["provider-packages", provider],
     queryFn: () => provider === "jaybart"
@@ -274,8 +281,14 @@ jaybartNetworkId: null,
             <Button disabled={createM.isPending}
               onClick={() => createM.mutate()}>Create bundle</Button></div></Card><div className="grid gap-3">
           {q.isLoading && <p>Loading...</p>}
-          {bundles.map(b => (
+          {bundles.map((b, i) => (
             <Card key={b._id} className="p-4">
+              {i === 0 && jaybartBundles.length > 0 && (
+  <div className="font-bold text-lg mb-2">Jaybart</div>
+)}
+{i === jaybartBundles.length && datamartBundles.length > 0 && (
+  <div className="font-bold text-lg mb-2">Datamart</div>
+)}
               <div className="font-bold">
                 {b.name} · {b.volumeMb / 1024} GB
               </div>
@@ -287,22 +300,20 @@ jaybartNetworkId: null,
               </div>
               <div className="text-sm">
                 Provider cost:{" "}
-                {b.datamartCostGhs != null
-                  ? ghsp(b.datamartCostGhs * 100)
-                  : b.jaybartCostGhs != null
-                    ? ghsp(b.jaybartCostGhs)
-                    : "-"}
+                {b.jaybartPackageId != null && b.jaybartCostGhs != null
+  ? ghsp(b.jaybartCostGhs)
+  : b.datamartCostGhs != null
+  ? ghsp(b.datamartCostGhs * 100)
+  : "-"}
               </div>
               <div className="my-2">
-                {b.datamartCostGhs != null ? (
-                  <Badge>Datamart</Badge>
-                ) : b.jaybartPackageId != null ? (
-                  <Badge>
-                    Jaybart {b.jaybartPackageId}
-                  </Badge>
-                ) : (
-                  <Badge>Not mapped</Badge>
-                )}
+                {b.jaybartPackageId != null ? (
+  <Badge>Jaybart {b.jaybartPackageId}</Badge>
+) : b.datamartCostGhs != null ? (
+  <Badge>Datamart</Badge>
+) : (
+  <Badge>Not mapped</Badge>
+)}
               </div>
               {edit?._id === b._id && (
   <div className="my-3 space-y-2 rounded-lg border p-3">
