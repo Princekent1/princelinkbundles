@@ -265,7 +265,9 @@ jaybartNetworkId: null,
   {providerPkgs.map(p => (
     <option key={p.gb + "-" + p.price}
       value={p.gb}>
-      {p.gb}GB - GHS {p.price}
+      {net === "mashup" && MASHUP_DETAILS[p.gb]
+  ? `GH₵${p.gb} Mashup: ${MASHUP_DETAILS[p.gb].data} • ${MASHUP_DETAILS[p.gb].mtn} MTN mins • ${MASHUP_DETAILS[p.gb].other} other mins • ${MASHUP_DETAILS[p.gb].sms} SMS - GHS ${p.price}`
+  : `${p.gb}GB - GHS ${p.price}`}
     </option>))}
 </select></div><p className="text-xs break-all">{provider} / {net} / count: {providerPkgs.length} / {[...new Set(((pkgQ.data as any)?.packages ?? []).map((p:any)=>p.network))].join(" | ")}</p><div><Label>Volume GB</Label>
               <Input type="number" step="0.5"
