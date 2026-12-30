@@ -43,29 +43,34 @@ export async function sendBundle(
     return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
-  const networkValues =
-    network === "mashup"
-      ? ["mashup", "mtn_combo", "MTN_MASHUP", "mtn_mashup", "combo"]
-      : [network];
+  const upper: Record<string, string> = {
+    mtn: "MTN",
+    telecel: "Telecel",
+    airteltigo: "AT",
+    mashup: "MTN_MASHUP",
+  };
+  const net = upper[network] ?? network;
+  const capStr = network === "mashup" ? String(capacityGb) : `${capacityGb}GB`;
 
-  let lastMessage = "DataMart rejected the purchase";
+  const attempts: Record<string, unknown>[] = [
+    { phoneNumber: phone, network: net, capacity: capStr, reference },
+    { phoneNumber: phone, network, capacity: capStr, reference },
+    { recipient: phone, networkKey: net, capacity: capacityGb, reference },
+    { recipientPhone: phone, network: net, capacity: capacityGb, amount: capacityGb, reference },
+    { phone, network: net, bundle: capStr, capacity: capStr, reference },
+    { phoneNumber: phone, network: net, package: capStr, amount: capacityGb, reference },
+  ];
 
-  for (const networkValue of networkValues) {
+  let last = "DataMart rejected the purchase";
+
+  for (let i = 0; i < attempts.length; i++) {
+    const body = { ...attempts[i], reference: reference ? `${reference}-${i}` : undefined };
     try {
       const res = await fetch(`${DATAMART_BASE}/purchase`, {
         method: "POST",
         headers: headers(),
-        body: JSON.stringify({
-          phoneNumber: phone,
-          phone,
-          recipientPhone: phone,
-          network: networkValue,
-          capacity: capacityGb,
-          amount: capacityGb,
-          ...(reference ? { reference: `${reference}-${networkValue}` } : {}),
-        }),
+        body: JSON.stringify(body),
       });
-
       const json = await res.json().catch(() => null);
 
       if (res.ok && json?.status === "success") {
@@ -77,11 +82,8 @@ export async function sendBundle(
         };
       }
 
-      lastMessage = `${json?.message || `HTTP ${res.status}`} (network=${networkValue})`;
-
-      // Only try next name if Datamart says fields missing/invalid.
-      // Any other error (balance, etc.) stop immediately.
-      if (!/missing|invalid|required|network/i.test(lastMessage)) break;
+      last = `${json?.message || `HTTP ${res.status}`} (try=${i + 1})`;
+      if (!/missing|invalid|required/i.test(last)) break;
     } catch (err) {
       return {
         success: false,
@@ -90,7 +92,7 @@ export async function sendBundle(
     }
   }
 
-  return { success: false, message: lastMessage };
+  return { success: false, message: last };
 }
 
 export async function checkTransaction(reference: string): Promise<any> {
