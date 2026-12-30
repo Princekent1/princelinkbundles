@@ -34,7 +34,7 @@ export function NetMark({ network, size = "md" }: { network: string; size?: Size
 }
 
 const chipColors: Record<string, { bg: string; color: string }> = {
-  MTN:        { bg: "var(--net-mtn-bg)",        color: "oklch(0.45 0.14 80)" },
+  MTN: { bg: "var(--net-mtn)", color: "#000" },
   TELECEL:    { bg: "var(--net-telecel-bg)",    color: "oklch(0.42 0.18 25)" },
   AIRTELTIGO: { bg: "var(--net-airteltigo-bg)", color: "oklch(0.40 0.18 264)" },
   ISHARE:     { bg: "var(--net-ishare-bg)",     color: "oklch(0.40 0.18 264)" },
