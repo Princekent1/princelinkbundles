@@ -30,6 +30,7 @@ const DATAMART_BASE =
 // capacity is rejected, so callers must only pass one of these.
 export const DATAMART_CAPACITIES: Record<string, number[]> = {
   mtn: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
+    mashup: [10, 20, 30, 35, 40, 50, 55, 60, 75, 80, 85, 100],
   telecel: [5, 10, 15, 20, 25, 30, 40, 50, 100],
   airteltigo: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
 };
