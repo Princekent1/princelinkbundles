@@ -54,3 +54,8 @@ export function effectiveBundleName(bundle: {
   const custom = bundle.displayName?.trim();
   return custom || deriveBundleName(bundle.volumeMb);
 }
+
+export function formatValidity(days?: number | null): string {
+  if (!days) return "No expiry";
+  return days === 1 ? "1 day" : `${days} days`;
+}
