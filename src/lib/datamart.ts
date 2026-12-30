@@ -1,6 +1,4 @@
-const DATAMART_BASE =
-  process.env.DATAMART_API_URL ||
-  "https://api.datamartgh.shop/api/developer";
+const DATAMART_BASE = "https://api.datamartgh.shop/api";
 
 export const DATAMART_CAPACITIES: Record<string, number[]> = {
   mtn: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
@@ -20,13 +18,14 @@ export interface DatamartResult {
   order_reference?: string | null;
 }
 
-function headers() {
+function headers(idempotencyKey?: string) {
   const h: Record<string, string> = {
     "Content-Type": "application/json",
     "X-API-Key": process.env.DATAMART_API_KEY || "",
     Accept: "application/json",
   };
   if (process.env.DATAMART_API_SECRET) h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  if (idempotencyKey) h["X-Idempotency-Key"] = idempotencyKey;
   return h;
 }
 
@@ -43,47 +42,46 @@ export async function sendBundle(
     return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
-  const upper: Record<string, string> = {
-    mtn: "MTN",
-    telecel: "Telecel",
-    airteltigo: "AT",
-    mashup: "MTN_MASHUP",
+  const networkValues: Record<string, string[]> = {
+    mtn: ["YELLO"],
+    telecel: ["RED", "TELECEL"],
+    airteltigo: ["BLUE", "AT", "AIRTELTIGO"],
+    mashup: ["MASHUP", "MTN_MASHUP", "YELLO_MASHUP", "COMBO"],
   };
-  const net = upper[network] ?? network;
-  const capStr = network === "mashup" ? String(capacityGb) : `${capacityGb}GB`;
-
-  const attempts: Record<string, unknown>[] = [
-    { phoneNumber: phone, network: net, capacity: capStr, reference },
-    { phoneNumber: phone, network, capacity: capStr, reference },
-    { recipient: phone, networkKey: net, capacity: capacityGb, reference },
-    { recipientPhone: phone, network: net, capacity: capacityGb, amount: capacityGb, reference },
-    { phone, network: net, bundle: capStr, capacity: capStr, reference },
-    { phoneNumber: phone, network: net, package: capStr, amount: capacityGb, reference },
-  ];
 
   let last = "DataMart rejected the purchase";
+  const values = networkValues[network] ?? [network.toUpperCase()];
 
-  for (let i = 0; i < attempts.length; i++) {
-    const body = { ...attempts[i], reference: reference ? `${reference}-${i}` : undefined };
+  for (const networkValue of values) {
+    const ref = reference ? `${reference}-${networkValue}` : crypto.randomUUID();
     try {
       const res = await fetch(`${DATAMART_BASE}/purchase`, {
         method: "POST",
-        headers: headers(),
-        body: JSON.stringify(body),
+        headers: headers(ref),
+        body: JSON.stringify({
+          phoneNumber: phone,
+          network: networkValue,
+          capacity: String(capacityGb),
+          gateway: "wallet",
+          ref,
+        }),
       });
+
       const json = await res.json().catch(() => null);
 
-      if (res.ok && json?.status === "success") {
+      if (res.ok && (json?.status === "success" || json?.success)) {
         return {
           success: true,
           message: json.message,
-          transaction_code: json.data?.orderReference ?? null,
-          order_reference: json.data?.orderReference ?? null,
+          transaction_code:
+            json.data?.orderReference ?? json.data?.reference ?? json.reference ?? ref,
+          order_reference:
+            json.data?.orderReference ?? json.data?.reference ?? json.reference ?? ref,
         };
       }
 
-      last = `${json?.message || `HTTP ${res.status}`} (try=${i + 1})`;
-      if (!/missing|invalid|required/i.test(last)) break;
+      last = `${json?.message || json?.error || `HTTP ${res.status}`} (network=${networkValue})`;
+      if (!/missing|invalid|required|network/i.test(last)) break;
     } catch (err) {
       return {
         success: false,
