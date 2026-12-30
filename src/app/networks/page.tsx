@@ -57,7 +57,7 @@ export default function NetworksPage() {
                 href={`/bundles/${n.id}`}
                 className="bg-[var(--ink-100)] border border-[var(--ink-200)] rounded-2xl p-4 flex items-center gap-4 no-underline text-inherit hover:border-[var(--brand-300)] transition-colors"
               >
-                <NetMark network={n.id.toUpperCase()} />
+                <NetMark network={n.id === "mashup" ? "MTN" : n.id.toUpperCase()} />
                 <div className="flex-1">
                   <div className="font-bold text-[17px]">{n.label}</div>
                   <div className="text-[13px] text-[var(--ink-500)]">
