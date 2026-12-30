@@ -33,7 +33,7 @@ export function AirtelTigoLogo({ size = 32 }: { size?: number }) {
 }
 
 export function TelcoLogo({ network, boxSize = 56 }: { network: string; boxSize?: number }) {
-  if (network === "MTN") {
+  if (network === "MTN" || network === "MASHUP") {
     const w = boxSize * 0.78;
     const h = w * (872 / 1757);
     return <MtnLogo width={w} height={h} color="#000" />;
