@@ -33,7 +33,7 @@ export const PATCH = async (
     }>({
       path: "bundleId",
       model: BundleModel,
-      select: "network volumeMb",
+      select: "network volumeMb name",
     });
 
     if (!order) return createErrorResponse("NotFound");
@@ -54,11 +54,20 @@ export const PATCH = async (
       );
     }
 
+    const bundleName = (bundle as { name?: string }).name ?? "";
+    const isMashup = /mashup/i.test(bundleName);
+    const mashupAmount = Number(bundleName.match(/GH\s?(\d+)/i)?.[1]);
+
+    const network = isMashup ? "mashup" : bundle.network;
+    const capacity = isMashup && mashupAmount
+      ? mashupAmount
+      : Math.round(bundle.volumeMb / 1024);
+
     const result = await sendBundle(
       order.customerPhone,
-      bundle.network,
-      Math.round(bundle.volumeMb / 1024),
-      (order._id),
+      network,
+      capacity,
+      String(order._id),
     );
 
     if (!result.success) {
