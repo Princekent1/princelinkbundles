@@ -42,55 +42,65 @@ export async function sendBundle(
     return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
-  const networkValues: Record<string, string[]> = {
-    mtn: ["YELLO"],
-    telecel: ["TELECEL"],
-    airteltigo: ["AT_PREMIUM"],
-    mashup: ["MASHUP", "MTN_MASHUP", "YELLO_MASHUP"],
-  };
+  const ref = reference ?? crypto.randomUUID();
 
-  let last = "DataMart rejected the purchase";
-  const values = networkValues[network] ?? [network.toUpperCase()];
+  try {
+    const isMashup = network === "mashup";
 
-  for (const networkValue of values) {
-    const ref = reference ? `${reference}-${networkValue}` : crypto.randomUUID();
-    try {
-      const res = await fetch(`${DATAMART_BASE}/purchase`, {
+    const networkValues: Record<string, string> = {
+      mtn: "YELLO",
+      telecel: "TELECEL",
+      airteltigo: "AT_PREMIUM",
+    };
+
+    const res = await fetch(
+      isMashup
+        ? `${DATAMART_BASE}/mashup/purchase`
+        : `${DATAMART_BASE}/purchase`,
+      {
         method: "POST",
         headers: headers(crypto.randomUUID()),
-        body: JSON.stringify({
-          phoneNumber: phone,
-          network: networkValue,
-          capacity: String(capacityGb),
-          gateway: "wallet",
-          ref,
-        }),
-      });
-
-      const json = await res.json().catch(() => null);
-
-      if (res.ok && (json?.status === "success" || json?.success)) {
-        const orderReference =
-          json.data?.orderReference ?? json.data?.reference ?? json.reference ?? ref;
-        return {
-          success: true,
-          message: json.message,
-          transaction_code: orderReference,
-          order_reference: orderReference,
-        };
+        body: JSON.stringify(
+          isMashup
+            ? {
+                phoneNumber: phone,
+                comboCost: capacityGb,
+                ref,
+              }
+            : {
+                phoneNumber: phone,
+                network: networkValues[network] ?? network.toUpperCase(),
+                capacity: String(capacityGb),
+                gateway: "wallet",
+                ref,
+              }
+        ),
       }
+    );
 
-      last = `${json?.message || json?.error || `HTTP ${res.status}`} (network=${networkValue})`;
-      if (!/missing|invalid|required|network|route/i.test(last)) break;
-    } catch (err) {
+    const json = await res.json().catch(() => null);
+
+    if (res.ok && (json?.status === "success" || json?.success)) {
+      const orderReference =
+        json.data?.orderReference ?? json.data?.reference ?? json.reference ?? ref;
       return {
-        success: false,
-        message: err instanceof Error ? err.message : "Network error contacting DataMart",
+        success: true,
+        message: json.message,
+        transaction_code: orderReference,
+        order_reference: orderReference,
       };
     }
-  }
 
-  return { success: false, message: last };
+    return {
+      success: false,
+      message: `${json?.message || json?.error || `HTTP ${res.status}`} (network=${network})`,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : "Network error contacting DataMart",
+    };
+  }
 }
 
 export async function checkTransaction(reference: string): Promise<any> {
