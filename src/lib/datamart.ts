@@ -65,6 +65,7 @@ export async function sendBundle(
             ? {
                 phoneNumber: phone,
                 comboCost: capacityGb,
+                gateway: "wallet",
                 ref,
               }
             : {
