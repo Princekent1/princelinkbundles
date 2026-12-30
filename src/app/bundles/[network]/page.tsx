@@ -62,7 +62,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);co
         </div>
 
         <div className="flex items-center gap-3 mt-4 mb-1.5">
-          <NetMark network={networkId.toUpperCase()} size="sm" />
+          <NetMark network={networkId === "mashup" ? "MTN" : networkId.toUpperCase()} size="sm" />
           <div className="text-[13px] text-[var(--brand-500)] font-bold uppercase tracking-widest">Step 2 / 3</div>
         </div>
         <h1 className="bh-display text-[30px] leading-[1.05] tracking-[-0.03em] m-0">
