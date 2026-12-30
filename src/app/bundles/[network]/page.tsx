@@ -139,7 +139,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);co
             onClick={() => selected && router.push(`/checkout?network=${networkId}&bundleId=${selected._id}`)}
             className="w-full rounded-full px-7 py-4 h-auto text-base font-semibold gap-2 shadow-[0_6px_20px_-8px_var(--brand-500)]"
           >
-            Continue with {selected?.name ?? "…"} <Icon name="arrow-right" size={18} />
+            Continue with {isMashup && selected ? `MTN MASHUP ₵${(selected.vendorPriceGhs ?? selected.priceGhs) / 100}` : selected?.name ?? "…"}
           </Button>
         </div>
       </div>
