@@ -57,8 +57,8 @@ export const PATCH = async (
     const result = await sendBundle(
       order.customerPhone,
       bundle.network,
-      bundle.volumeMb,
-      String(order._id),
+      Math.round(bundle.volumeMb / 1024),
+      (order._id),
     );
 
     if (!result.success) {
