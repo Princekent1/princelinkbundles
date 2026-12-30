@@ -173,7 +173,7 @@ function CheckoutContent() {
             <div className="flex items-center gap-3.5 mt-3">
               <NetMark network={networkId.toUpperCase()} />
               <div className="flex-1">
-                <div className="font-bold text-base">{bundle.name} — {bundle.validity}</div>
+                <div className="font-bold text-base">{bundle.name.replace(/\s*[-\u2013]\s*[^\u2013-]+$/, "")} – {bundle.validity}</div>
                 <NetChip network={networkId.toUpperCase()} />
               </div>
               <div className="bh-display text-[22px]">{ghsp(bundlePrice)}</div>
