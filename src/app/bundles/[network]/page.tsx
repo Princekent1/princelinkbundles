@@ -97,7 +97,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);co
                 >
                   <input type="radio" name="bundle" checked={active} onChange={() => setSel(b._id)} className="hidden" />
                   <div className="flex-1">
-                    <div className="bh-display text-[22px]">{d ? `MTN MASHUP ₵${b.vendorPriceGhs ?? b.priceGhs}` : b.name}</div>
+                    <div className="bh-display text-[22px]">{d ? `MTN MASHUP ₵${(b.vendorPriceGhs ?? b.priceGhs) / 100}` : b.name}</div>
 {b.express && <div className="text-[11px] font-bold text-amber-600 mt-1">⚡ EXPRESS</div>}
                     {d ? (
   <div className="text-[13px] mt-2 space-y-1">
@@ -111,7 +111,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);co
   <div className="text-[13px] text-[var(--ink-500)] mt-0.5">Valid for {b.validity}</div>
 )}
                   </div>
-                  {b.vendorPriceGhs != null ? (
+                  {d ? null : b.vendorPriceGhs != null ? (
                     <div className="flex flex-col items-end gap-0">
                       <span className="text-[13px] text-[var(--ink-400)] line-through leading-none">{ghsp(b.priceGhs)}</span>
                       <span className="bh-display text-[22px] text-[var(--brand-500)] leading-tight">{ghsp(b.vendorPriceGhs)}</span>
