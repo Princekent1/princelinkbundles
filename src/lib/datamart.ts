@@ -24,12 +24,8 @@ function headers(idempotencyKey?: string) {
     "X-API-Key": process.env.DATAMART_API_KEY || "",
     Accept: "application/json",
   };
-  if (process.env.DATAMART_API_SECRET) {
-    h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
-  }
-  if (idempotencyKey) {
-    h["X-Idempotency-Key"] = idempotencyKey;
-  }
+  if (process.env.DATAMART_API_SECRET) h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  if (idempotencyKey) h["X-Idempotency-Key"] = idempotencyKey;
   return h;
 }
 
@@ -40,17 +36,10 @@ export async function sendBundle(
   reference?: string
 ): Promise<DatamartResult> {
   if (!process.env.DATAMART_API_KEY) {
-    return {
-      success: false,
-      message: "DataMart is not configured (DATAMART_API_KEY missing)",
-    };
+    return { success: false, message: "DataMart is not configured (DATAMART_API_KEY missing)" };
   }
-
   if (!datamartSupports(network, capacityGb)) {
-    return {
-      success: false,
-      message: `DataMart does not sell ${capacityGb}GB on ${network}`,
-    };
+    return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
   const networkValues: Record<string, string[]> = {
@@ -64,10 +53,7 @@ export async function sendBundle(
   const values = networkValues[network] ?? [network.toUpperCase()];
 
   for (const networkValue of values) {
-    const ref = reference
-      ? `${reference}-${networkValue}`
-      : crypto.randomUUID();
-
+    const ref = reference ? `${reference}-${networkValue}` : crypto.randomUUID();
     try {
       const res = await fetch(`${DATAMART_BASE}/purchase`, {
         method: "POST",
@@ -85,11 +71,7 @@ export async function sendBundle(
 
       if (res.ok && (json?.status === "success" || json?.success)) {
         const orderReference =
-          json.data?.orderReference ??
-          json.data?.reference ??
-          json.reference ??
-          ref;
-
+          json.data?.orderReference ?? json.data?.reference ?? json.reference ?? ref;
         return {
           success: true,
           message: json.message,
@@ -99,15 +81,11 @@ export async function sendBundle(
       }
 
       last = `${json?.message || json?.error || `HTTP ${res.status}`} (network=${networkValue})`;
-
       if (!/missing|invalid|required|network|route/i.test(last)) break;
     } catch (err) {
       return {
         success: false,
-        message:
-          err instanceof Error
-            ? err.message
-            : "Network error contacting DataMart",
+        message: err instanceof Error ? err.message : "Network error contacting DataMart",
       };
     }
   }
@@ -119,12 +97,8 @@ export async function checkTransaction(reference: string): Promise<any> {
   try {
     const res = await fetch(
       `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
-      {
-        headers: headers(),
-        cache: "no-store",
-      }
+      { headers: headers(), cache: "no-store" }
     );
-
     if (!res.ok) return null;
     return await res.json().catch(() => null);
   } catch {
@@ -138,16 +112,9 @@ export async function checkBalance() {
       headers: headers(),
       cache: "no-store",
     });
-
     const json = await res.json().catch(() => null);
-
     if (!res.ok || json?.status !== "success") return null;
-
-    return {
-      value: {
-        userWalletBalance: json.data?.balance ?? null,
-      },
-    };
+    return { value: { userWalletBalance: json.data?.balance ?? null } };
   } catch {
     return null;
   }
@@ -163,13 +130,9 @@ export async function getPackages() {
         headers: headers(),
         cache: "no-store",
       });
-
       const json = await res.json().catch(() => null);
       attempts.push({ path, status: res.status, json });
-
-      if (res.ok && json) {
-        return { success: true, path, data: json, attempts };
-      }
+      if (res.ok && json) return { success: true, path, data: json, attempts };
     } catch (err) {
       attempts.push({
         path,
