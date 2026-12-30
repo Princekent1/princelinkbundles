@@ -85,7 +85,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);co
         ) : (
           <div className="flex flex-col gap-2.5">
             {[...bundles].filter(b => tab === "express" ? b.express : !b.express).sort((a, b) => a.priceGhs - b.priceGhs).map((b: PublicBundle, i, arr) => {
-              const active = sel === b._id;const d = isMashup ? MASHUP_DETAILS[parseInt(b.name)] : undefined;
+              const active = sel === b._id;const d = isMashup ? MASHUP_DETAILS[Number(b.name.match(/\d+/)?.[0])] : undefined;
               return (<>
                 <label
                   key={b._id}
