@@ -179,7 +179,7 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
             >
               <Link href="/order-status">Check order</Link>
             </Button>
-            {user ? (
+            {false ? (
               <>
                 <Button
                   asChild
