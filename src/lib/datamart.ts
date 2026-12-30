@@ -1,125 +1,135 @@
-import { createErrorResponse } from "@/lib/errors";
-import { getAuthUser } from "@/lib/get-auth-user";
-import { OrderModel } from "@/lib/models/order";
-import { BundleModel, type Bundle } from "@/lib/models/bundle";
-import connectMongo from "@/lib/mongo";
-import mongoose from "mongoose";
-import { sendBundle } from "@/lib/datamart";
+// DataMart developer API client.
+const DATAMART_BASE =
+  process.env.DATAMART_API_URL ||
+  "https://api.datamartgh.shop/api/developer";
 
-export const PATCH = async (
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) => {
-  const authUser = await getAuthUser();
-  if (!authUser) return createErrorResponse("Unauthorized");
-  if (authUser.role !== "admin") return createErrorResponse("Forbidden");
+export const DATAMART_CAPACITIES: Record<string, number[]> = {
+  mtn: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
+  mashup: [10, 20, 30, 35, 40, 50, 55, 60, 75, 80, 85, 100],
+  telecel: [5, 10, 15, 20, 25, 30, 40, 50, 100],
+  airteltigo: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50],
+};
 
-  const { id } = await params;
-  let bundleSent = false;
-  let claimedOrderId: mongoose.Types.ObjectId | null = null;
+export function datamartSupports(network: string, capacityGb: number): boolean {
+  return (DATAMART_CAPACITIES[network] ?? []).includes(capacityGb);
+}
+
+export interface DatamartResult {
+  success: boolean;
+  message?: string;
+  transaction_code?: string | null;
+  order_reference?: string | null;
+}
+
+function headers() {
+  const h: Record<string, string> = {
+    "Content-Type": "application/json",
+    "X-API-Key": process.env.DATAMART_API_KEY || "",
+    Accept: "application/json",
+  };
+  if (process.env.DATAMART_API_SECRET) {
+    h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
+  }
+  return h;
+}
+
+export async function sendBundle(
+  phone: string,
+  network: string,
+  capacityGb: number,
+  reference?: string
+): Promise<DatamartResult> {
+  if (!process.env.DATAMART_API_KEY) {
+    return { success: false, message: "DataMart is not configured (DATAMART_API_KEY missing)" };
+  }
+  if (!datamartSupports(network, capacityGb)) {
+    return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
+  }
 
   try {
-    await connectMongo();
-
-    const order = await OrderModel.findOneAndUpdate(
-      {
-        _id: id,
-        status: { $in: ["paid", "fulfilling"] },
-        jaybartTransactionCode: null,
-      },
-      { status: "fulfilling" },
-    ).populate<{
-      bundleId: Bundle & { _id: mongoose.Types.ObjectId };
-    }>({
-      path: "bundleId",
-      model: BundleModel,
+    const res = await fetch(`${DATAMART_BASE}/purchase`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({
+        phoneNumber: phone,
+        phone: phone,
+        recipientPhone: phone,
+        network: network === "mashup" ? "mtn_combo" : network,
+        capacity: capacityGb,
+        amount: capacityGb,
+        ...(reference ? { reference } : {}),
+      }),
     });
 
-    if (!order) return createErrorResponse("NotFound");
-    claimedOrderId = order._id;
+    const json = await res.json().catch(() => null);
 
-    const bundle = order.bundleId as any;
-    const o = order as any;
-
-    const rawPhone =
-      o.customerPhone || o.recipientPhone || o.phoneNumber || o.phone || "";
-    const phone = String(rawPhone).replace(/\D/g, "").replace(/^233/, "0");
-
-    if (!bundle || !phone) {
-      await OrderModel.updateOne({ _id: order._id }, { status: "paid" });
-      return Response.json(
-        { message: `Missing phone/bundle. phone=${phone}` },
-        { status: 400 },
-      );
+    if (!res.ok || !json || json.status !== "success") {
+      return {
+        success: false,
+        message: json?.message || `DataMart rejected the purchase (HTTP ${res.status})`,
+      };
     }
 
-    const bundleText = JSON.stringify(bundle).toLowerCase();
-    const isMashup = bundleText.includes("mashup");
-
-    const amountMatch =
-      bundleText.match(/gh\s?(\d+)/) ||
-      bundleText.match(/"amount"\s*:\s*(\d+)/) ||
-      bundleText.match(/"price"\s*:\s*(\d+)/);
-
-    const networkMap: Record<string, string> = {
-      mtn: "mtn",
-      telecel: "telecel",
-      vodafone: "telecel",
-      airteltigo: "airteltigo",
-      at: "airteltigo",
-      mashup: "mashup",
+    return {
+      success: true,
+      message: json.message,
+      transaction_code: json.data?.orderReference ?? null,
+      order_reference: json.data?.orderReference ?? null,
     };
-
-    const network = isMashup
-      ? "mashup"
-      : networkMap[String(bundle.network ?? "").toLowerCase()] ??
-        String(bundle.network ?? "").toLowerCase();
-
-    const capacity = isMashup
-      ? Number(amountMatch?.[1] ?? Math.round(bundle.volumeMb / 1024))
-      : Math.round(bundle.volumeMb / 1024);
-
-    const result = await sendBundle(phone, network, capacity, String(order._id));
-
-    if (!result.success) {
-      await OrderModel.updateOne(
-        { _id: order._id },
-        {
-          status: "paid",
-          jaybartError: result.message ?? "DataMart rejected the bundle.",
-        },
-      );
-      return Response.json(
-        {
-          message: `${result.message} | sent: phone=${phone} network=${network} capacity=${capacity}`,
-        },
-        { status: 502 },
-      );
-    }
-
-    bundleSent = true;
-
-    await OrderModel.updateOne(
-      { _id: order._id },
-      {
-        jaybartTransactionCode: result.transaction_code ?? null,
-        jaybartError: null,
-      },
-    );
-
-    return Response.json({
-      status: "fulfilling",
-      jaybartTransactionCode: result.transaction_code ?? null,
-    });
-  } catch (err: unknown) {
-    if (claimedOrderId && !bundleSent) {
-      await OrderModel.updateOne(
-        { _id: claimedOrderId },
-        { status: "paid" },
-      ).catch(() => {});
-    }
-    const message =
-      err instanceof Error ? err.message : "Something went wrong";
-    return Response.json({ message }, { status: 500 });
+  } catch (err) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : "Network error contacting DataMart",
+    };
   }
-};
+}
+
+export async function checkTransaction(reference: string): Promise<any> {
+  try {
+    const res = await fetch(
+      `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
+      { headers: headers(), cache: "no-store" }
+    );
+    const json = await res.json().catch(() => null);
+    if (!res.ok) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+export async function checkBalance() {
+  try {
+    const res = await fetch(`${DATAMART_BASE}/balance`, {
+      headers: headers(),
+      cache: "no-store",
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || json?.status !== "success") return null;
+    return { value: { userWalletBalance: json.data?.balance ?? null } };
+  } catch {
+    return null;
+  }
+}
+
+export async function getPackages() {
+  const paths = ["/packages", "/package", "/bundles", "/data-packages", "/prices"];
+  const attempts: any[] = [];
+  for (const path of paths) {
+    try {
+      const res = await fetch(`${DATAMART_BASE}${path}`, {
+        headers: headers(),
+        cache: "no-store",
+      });
+      const json = await res.json().catch(() => null);
+      attempts.push({ path, status: res.status, json });
+      if (res.ok && json) return { success: true, path, data: json, attempts };
+    } catch (err) {
+      attempts.push({
+        path,
+        error: err instanceof Error ? err.message : "Network error",
+      });
+    }
+  }
+  return { success: false, attempts };
+}
