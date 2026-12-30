@@ -33,42 +33,51 @@ export const PATCH = async (
     }>({
       path: "bundleId",
       model: BundleModel,
-      select: "network volumeMb name",
     });
 
     if (!order) return createErrorResponse("NotFound");
     claimedOrderId = order._id;
 
-    const bundle = order.bundleId as
-      | (Bundle & { _id: mongoose.Types.ObjectId })
-      | null;
+    const bundle = order.bundleId as any;
+    const o = order as any;
+    const phone = String(
+      o.customerPhone || o.recipientPhone || o.phoneNumber || o.phone || ""
+    ).replace(/\D/g, "").replace(/^233/, "0");
 
-    if (!bundle?.network || !bundle?.volumeMb) {
-      await OrderModel.updateOne(
-        { _id: order._id },
-        { status: "paid" },
-      );
+    if (!bundle || !phone) {
+      await OrderModel.updateOne({ _id: order._id }, { status: "paid" });
       return Response.json(
-        { message: "Bundle network/volume not set." },
+        { message: `Missing phone/bundle. phone=${phone}` },
         { status: 400 },
       );
     }
 
-    const bundleName = (bundle as { name?: string }).name ?? "";
-    const isMashup = /mashup/i.test(bundleName);
-    const mashupAmount = Number(bundleName.match(/GH\s?(\d+)/i)?.[1]);
+    const bundleText = JSON.stringify(bundle).toLowerCase();
+    const isMashup = bundleText.includes("mashup");
+    const amountMatch =
+      bundleText.match(/gh\s?(\d+)/) ||
+      bundleText.match(/"amount"\s*:\s*(\d+)/) ||
+      bundleText.match(/"price"\s*:\s*(\d+)/);
 
-    const network = isMashup ? "mashup" : bundle.network;
-    const capacity = isMashup && mashupAmount
-      ? mashupAmount
+    const networkMap: Record<string, string> = {
+      mtn: "mtn",
+      telecel: "telecel",
+      vodafone: "telecel",
+      airteltigo: "airteltigo",
+      at: "airteltigo",
+      mashup: "mashup",
+    };
+
+    const network = isMashup
+      ? "mashup"
+      : networkMap[String(bundle.network ?? "").toLowerCase()] ??
+        String(bundle.network ?? "").toLowerCase();
+
+    const capacity = isMashup
+      ? Number(amountMatch?.[1] ?? Math.round(bundle.volumeMb / 1024))
       : Math.round(bundle.volumeMb / 1024);
 
-    const result = await sendBundle(
-      order.customerPhone,
-      network,
-      capacity,
-      String(order._id),
-    );
+    const result = await sendBundle(phone, network, capacity, String(order._id));
 
     if (!result.success) {
       await OrderModel.updateOne(
@@ -79,7 +88,9 @@ export const PATCH = async (
         },
       );
       return Response.json(
-        { message: result.message ?? "DataMart rejected the bundle." },
+        {
+          message: `${result.message} | sent: phone=${phone} network=${network} capacity=${capacity}`,
+        },
         { status: 502 },
       );
     }
