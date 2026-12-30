@@ -74,7 +74,7 @@ export async function sendBundle(
       headers,
       body: JSON.stringify({
         phoneNumber: phone,
-        network,
+        network: network === "mashup" ? "mtn_combo" : network,
         capacity: capacityGb,
         ...(reference ? { reference } : {}),
       }),
