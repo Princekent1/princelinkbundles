@@ -9,6 +9,7 @@ const NETWORK_MAP: Record<string, string> = {
   YELLO: "mtn",
   MTN_COMBO: "mashup",
   at: "airteltigo",
+  AT_PREMIUM: "airteltigo",
   TELECEL: "telecel",
 };
 
