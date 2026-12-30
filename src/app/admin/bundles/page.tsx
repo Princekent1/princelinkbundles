@@ -24,6 +24,20 @@ const NETWORKS = [
   { id: "telecel", label: "Telecel" },
   { id: "airteltigo", label: "AirtelTigo" },
 ];
+const MASHUP_DETAILS: Record<number, { data: string; mtn: number; other: number; sms: number }> = {
+  10: { data: "511 MB", mtn: 176, other: 22, sms: 45 },
+  20: { data: "1015 MB", mtn: 353, other: 88, sms: 88 },
+  30: { data: "1.97 GB", mtn: 397, other: 114, sms: 88 },
+  35: { data: "3.45 GB", mtn: 88, other: 26, sms: 88 },
+  40: { data: "3.95 GB", mtn: 176, other: 45, sms: 88 },
+  50: { data: "3.46 GB", mtn: 529, other: 176, sms: 88 },
+  55: { data: "5.43 GB", mtn: 264, other: 88, sms: 88 },
+  60: { data: "5.92 GB", mtn: 353, other: 105, sms: 88 },
+  75: { data: "6.93 GB", mtn: 441, other: 133, sms: 88 },
+  80: { data: "6.47 GB", mtn: 705, other: 264, sms: 88 },
+  85: { data: "7.88 GB", mtn: 529, other: 176, sms: 88 },
+  100: { data: "7.89 GB", mtn: 881, other: 441, sms: 88 },
+};
 export default function AdminBundlesPage() {
   const qc = useQueryClient();
   const [net, setNet] = useState("mtn");
@@ -298,6 +312,11 @@ jaybartNetworkId: null,
                 {b.vendorPriceGhs != null
                   ? ghsp(b.vendorPriceGhs) : "-"}
               </div>
+              {b.network === "mashup" && MASHUP_DETAILS[Math.round(b.priceGhs)] && (
+  <div className="text-sm">
+    {MASHUP_DETAILS[Math.round(b.priceGhs)].data} · {MASHUP_DETAILS[Math.round(b.priceGhs)].mtn} MTN mins · {MASHUP_DETAILS[Math.round(b.priceGhs)].other} other mins · {MASHUP_DETAILS[Math.round(b.priceGhs)].sms} SMS
+  </div>
+)}
               <div className="text-sm">
                 Provider cost:{" "}
                 {b.jaybartPackageId != null && b.jaybartCostGhs != null
