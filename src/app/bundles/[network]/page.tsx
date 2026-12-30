@@ -16,7 +16,20 @@ const NETWORK_LABELS: Record<string, string> = {
   telecel:    "Telecel",
   airteltigo: "AirtelTigo",
 };
-
+const MASHUP_DETAILS: Record<number, { data: string; mtn: number; other: number; sms: number }> = {
+  10: { data: "511 MB", mtn: 176, other: 22, sms: 45 },
+  20: { data: "1015 MB", mtn: 353, other: 88, sms: 88 },
+  30: { data: "1.97 GB", mtn: 397, other: 114, sms: 88 },
+  35: { data: "3.45 GB", mtn: 88, other: 26, sms: 88 },
+  40: { data: "3.95 GB", mtn: 176, other: 45, sms: 88 },
+  50: { data: "3.46 GB", mtn: 529, other: 176, sms: 88 },
+  55: { data: "5.43 GB", mtn: 264, other: 88, sms: 88 },
+  60: { data: "5.92 GB", mtn: 353, other: 105, sms: 88 },
+  75: { data: "6.93 GB", mtn: 441, other: 133, sms: 88 },
+  80: { data: "6.47 GB", mtn: 705, other: 264, sms: 88 },
+  85: { data: "7.88 GB", mtn: 529, other: 176, sms: 88 },
+  100: { data: "7.89 GB", mtn: 881, other: 441, sms: 88 },
+};
 export default function BundlesPage() {
   const params = useParams();
   const router = useRouter();
@@ -37,7 +50,7 @@ export default function BundlesPage() {
 
   const selected = bundles.find(b => b._id === sel) ?? bundles[0];
   const networkLabel = NETWORK_LABELS[networkId] ?? networkId.toUpperCase();
-const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);
+const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);const isMashup = networkId.includes("mashup") || networkLabel.toLowerCase().includes("mashup");
   return (
     <div className="min-h-screen bg-[var(--ink-50)]">
       <VendorFlowBar />
@@ -72,7 +85,7 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);
         ) : (
           <div className="flex flex-col gap-2.5">
             {[...bundles].filter(b => tab === "express" ? b.express : !b.express).sort((a, b) => a.priceGhs - b.priceGhs).map((b: PublicBundle, i, arr) => {
-              const active = sel === b._id;
+              const active = sel === b._id;const d = isMashup ? MASHUP_DETAILS[parseInt(b.name)] : undefined;
               return (<>
                 <label
                   key={b._id}
@@ -84,9 +97,19 @@ const shown = bundles.filter(b => tab === "regular" ? !b.express : b.express);
                 >
                   <input type="radio" name="bundle" checked={active} onChange={() => setSel(b._id)} className="hidden" />
                   <div className="flex-1">
-                    <div className="bh-display text-[22px]">{b.name}</div>
+                    <div className="bh-display text-[22px]">{d ? `MTN MASHUP ₵${b.vendorPriceGhs ?? b.priceGhs}` : b.name}</div>
 {b.express && <div className="text-[11px] font-bold text-amber-600 mt-1">⚡ EXPRESS</div>}
-                    <div className="text-[13px] text-[var(--ink-500)] mt-0.5">Valid for {b.validity}</div>
+                    {d ? (
+  <div className="text-[13px] mt-2 space-y-1">
+    <div className="font-semibold">30 days</div>
+    <div className="flex justify-between"><span>Data</span><b>{d.data}</b></div>
+    <div className="flex justify-between"><span>MTN to MTN minutes</span><b>{d.mtn} mins</b></div>
+    <div className="flex justify-between"><span>To other networks</span><b>{d.other} mins</b></div>
+    <div className="flex justify-between"><span>SMS</span><b>{d.sms} SMS</b></div>
+  </div>
+) : (
+  <div className="text-[13px] text-[var(--ink-500)] mt-0.5">Valid for {b.validity}</div>
+)}
                   </div>
                   {b.vendorPriceGhs != null ? (
                     <div className="flex flex-col items-end gap-0">
