@@ -1,4 +1,3 @@
-// DataMart developer API client.
 const DATAMART_BASE =
   process.env.DATAMART_API_URL ||
   "https://api.datamartgh.shop/api/developer";
@@ -27,9 +26,7 @@ function headers() {
     "X-API-Key": process.env.DATAMART_API_KEY || "",
     Accept: "application/json",
   };
-  if (process.env.DATAMART_API_SECRET) {
-    h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
-  }
+  if (process.env.DATAMART_API_SECRET) h["X-API-Secret"] = process.env.DATAMART_API_SECRET;
   return h;
 }
 
@@ -46,42 +43,54 @@ export async function sendBundle(
     return { success: false, message: `DataMart does not sell ${capacityGb}GB on ${network}` };
   }
 
-  try {
-    const res = await fetch(`${DATAMART_BASE}/purchase`, {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({
-        phoneNumber: phone,
-        phone: phone,
-        recipientPhone: phone,
-        network: network === "mashup" ? "mtn_combo" : network,
-        capacity: capacityGb,
-        amount: capacityGb,
-        ...(reference ? { reference } : {}),
-      }),
-    });
+  const networkValues =
+    network === "mashup"
+      ? ["mashup", "mtn_combo", "MTN_MASHUP", "mtn_mashup", "combo"]
+      : [network];
 
-    const json = await res.json().catch(() => null);
+  let lastMessage = "DataMart rejected the purchase";
 
-    if (!res.ok || !json || json.status !== "success") {
+  for (const networkValue of networkValues) {
+    try {
+      const res = await fetch(`${DATAMART_BASE}/purchase`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({
+          phoneNumber: phone,
+          phone,
+          recipientPhone: phone,
+          network: networkValue,
+          capacity: capacityGb,
+          amount: capacityGb,
+          ...(reference ? { reference: `${reference}-${networkValue}` } : {}),
+        }),
+      });
+
+      const json = await res.json().catch(() => null);
+
+      if (res.ok && json?.status === "success") {
+        return {
+          success: true,
+          message: json.message,
+          transaction_code: json.data?.orderReference ?? null,
+          order_reference: json.data?.orderReference ?? null,
+        };
+      }
+
+      lastMessage = `${json?.message || `HTTP ${res.status}`} (network=${networkValue})`;
+
+      // Only try next name if Datamart says fields missing/invalid.
+      // Any other error (balance, etc.) stop immediately.
+      if (!/missing|invalid|required|network/i.test(lastMessage)) break;
+    } catch (err) {
       return {
         success: false,
-        message: json?.message || `DataMart rejected the purchase (HTTP ${res.status})`,
+        message: err instanceof Error ? err.message : "Network error contacting DataMart",
       };
     }
-
-    return {
-      success: true,
-      message: json.message,
-      transaction_code: json.data?.orderReference ?? null,
-      order_reference: json.data?.orderReference ?? null,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err instanceof Error ? err.message : "Network error contacting DataMart",
-    };
   }
+
+  return { success: false, message: lastMessage };
 }
 
 export async function checkTransaction(reference: string): Promise<any> {
@@ -90,9 +99,8 @@ export async function checkTransaction(reference: string): Promise<any> {
       `${DATAMART_BASE}/order-status/${encodeURIComponent(reference)}`,
       { headers: headers(), cache: "no-store" }
     );
-    const json = await res.json().catch(() => null);
     if (!res.ok) return null;
-    return json;
+    return await res.json().catch(() => null);
   } catch {
     return null;
   }
@@ -125,10 +133,7 @@ export async function getPackages() {
       attempts.push({ path, status: res.status, json });
       if (res.ok && json) return { success: true, path, data: json, attempts };
     } catch (err) {
-      attempts.push({
-        path,
-        error: err instanceof Error ? err.message : "Network error",
-      });
+      attempts.push({ path, error: err instanceof Error ? err.message : "Network error" });
     }
   }
   return { success: false, attempts };
