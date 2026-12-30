@@ -7,6 +7,7 @@ import { getPackages } from "@/lib/datamart";
 
 const NETWORK_MAP: Record<string, string> = {
   YELLO: "mtn",
+  MTN_COMBO: "mashup",
   at: "airteltigo",
   TELECEL: "telecel",
 };
