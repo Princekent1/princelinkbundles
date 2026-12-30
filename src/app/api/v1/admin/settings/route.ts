@@ -38,7 +38,8 @@ export const GET = async () => {
     const d = datamartBalanceResult.status === "fulfilled" ? datamartBalanceResult.value?.value?.userWalletBalance ?? null : null;
 
     return Response.json({
-      paymentMode: s?.paymentMode ?? "paystack",         fulfillmentProvider: s?.fulfillmentProvider ?? "auto",
+      paymentMode: s?.paymentMode ?? "paystack",
+      fulfillmentProvider: s?.fulfillmentProvider ?? "auto",
       floatvaultFeePolicy: floatvault,
       autoSendVendors: s?.autoSendVendors ?? false,
       autoSendGuests: s?.autoSendGuests ?? false,
@@ -77,7 +78,8 @@ export const PATCH = async (req: Request) => {
         return createErrorResponse("ValidationError", "paymentMode must be paystack or floatvault");
       }
       update.paymentMode = body.paymentMode;
-    }    if (body.fulfillmentProvider !== undefined) {
+    }
+    if (body.fulfillmentProvider !== undefined) {
       if (body.fulfillmentProvider !== "auto" && body.fulfillmentProvider !== "jaybart" && body.fulfillmentProvider !== "datamart") {
         return createErrorResponse("ValidationError", "fulfillmentProvider must be auto, jaybart or datamart");
       }
@@ -90,7 +92,7 @@ export const PATCH = async (req: Request) => {
       update.vendorSignupFeeGhs = body.vendorSignupFeeGhs;
     }
     if (Array.isArray(body.disabledNetworks)) {
-      const VALID_NETWORKS = ["mtn", "telecel", "airteltigo"];
+      const VALID_NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"];
       update.disabledNetworks = body.disabledNetworks.filter(
         (n: unknown) => typeof n === "string" && VALID_NETWORKS.includes(n)
       );
