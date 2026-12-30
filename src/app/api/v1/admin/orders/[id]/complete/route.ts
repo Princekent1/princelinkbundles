@@ -4,7 +4,12 @@ import { OrderModel } from "@/lib/models/order";
 import { BundleModel, type Bundle } from "@/lib/models/bundle";
 import connectMongo from "@/lib/mongo";
 import mongoose from "mongoose";
-import { sendBundle } from "@/lib/datamart";
+import { sendBundle as sendDatamart } from "@/lib/datamart";
+import {
+  sendBundle as sendJaybart,
+  fetchPackages,
+  mapJaybartNetwork,
+} from "@/lib/jaybart";
 
 export const PATCH = async (
   _req: Request,
@@ -77,14 +82,53 @@ export const PATCH = async (
       ? Number(amountMatch?.[1] ?? Math.round(bundle.volumeMb / 1024))
       : Math.round(bundle.volumeMb / 1024);
 
-    const result = await sendBundle(phone, network, capacity, String(order._id));
+    let result: any = await sendDatamart(phone, network, capacity, String(order._id));
+    let provider = "datamart";
+
+    if (!result.success && !isMashup) {
+      try {
+        const packages = await fetchPackages();
+        const pkg = packages.find((p: any) => {
+          const net = mapJaybartNetwork(String(p.network ?? ""));
+          const gb = parseFloat(String(p.volumeGB ?? ""));
+          const vol = Number(p.volume);
+          return (
+            net === network &&
+            (gb === capacity || vol === capacity * 1000 || vol === capacity * 1024 || vol === capacity)
+          );
+        });
+
+        if (pkg) {
+          const jb: any = await sendJaybart(phone, pkg.id);
+          if (jb.success) {
+            result = jb;
+            provider = "jaybart";
+          } else {
+            result = {
+              success: false,
+              message: `Datamart: ${result.message} | Jaybart: ${jb.message}`,
+            };
+          }
+        } else {
+          result = {
+            success: false,
+            message: `Datamart: ${result.message} | Jaybart: no ${network} ${capacity}GB package found`,
+          };
+        }
+      } catch (e) {
+        result = {
+          success: false,
+          message: `Datamart: ${result.message} | Jaybart: ${e instanceof Error ? e.message : "error"}`,
+        };
+      }
+    }
 
     if (!result.success) {
       await OrderModel.updateOne(
         { _id: order._id },
         {
           status: "paid",
-          jaybartError: result.message ?? "DataMart rejected the bundle.",
+          jaybartError: result.message ?? "Provider rejected the bundle.",
         },
       );
       return Response.json(
@@ -107,6 +151,7 @@ export const PATCH = async (
 
     return Response.json({
       status: "fulfilling",
+      provider,
       jaybartTransactionCode: result.transaction_code ?? null,
     });
   } catch (err: unknown) {
