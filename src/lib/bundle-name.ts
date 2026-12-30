@@ -47,12 +47,12 @@ export function effectiveBundleName(bundle: {
   name?: string | null;
   displayName?: string | null;
   network?: string | null;
-  volumeMb: number;
+  volumeMb?: number | null;
 }): string {
   const amount = mashupAmount(bundle);
   if (amount) return `GH₵${amount} MTN Mashup`;
   const custom = bundle.displayName?.trim();
-  return custom || deriveBundleName(bundle.volumeMb);
+return custom || (bundle.volumeMb ? deriveBundleName(bundle.volumeMb) : (bundle.name ?? ""));
 }
 
 export function formatValidity(days?: number | null): string {
