@@ -77,7 +77,7 @@ const bundles = [...jaybartBundles, ...datamartBundles];
         let gb = parseFloat(String(capRaw));
         if (gb > 200) gb = gb / 1000;
         const nw = String(v.network ?? v.networkName ?? "")
-          .toLowerCase().replace(/[^a-z]/g, "").replace("combo", "mashup");
+          .toLowerCase().replace(/[^a-z]/g, "").replace("yello", "mtn").replace("combo", "mashup");
         const price = parseFloat(String(priceRaw));
         if (gb > 0 && price > 0 &&
   (!nw || nw.includes(net) && !(net === "mtn" && nw.includes("mashup")) ||
