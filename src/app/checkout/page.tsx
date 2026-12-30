@@ -16,7 +16,7 @@ import { VendorFlowBar } from "@/components/ui/vendor-flow-bar";
 import { ghsp } from "@/lib/data";
 import { calculatePaystackFee } from "@/lib/paystack-fees";
 import toast from "react-hot-toast";
-import { effectiveBundleName, formatValidity, mashupSubtitle } from "@/lib/bundle-name";
+import { effectiveBundleName, mashupSubtitle } from "@/lib/bundle-name";
 function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -173,7 +173,7 @@ function CheckoutContent() {
             <div className="flex items-center gap-3.5 mt-3">
               <NetMark network={networkId.toUpperCase()} />
               <div className="flex-1">
-                <div className="font-bold text-base">{effectiveBundleName(bundle)} - {formatValidity(bundle.validity)}</div>
+                <div className="font-bold text-base">{effectiveBundleName(bundle).replace(/\s*[-\u2013]\s*[^\u2013-]+$/, "")} - {bundle.validity}</div>
 {mashupSubtitle(bundle) && <div className="text-[13px] text-[var(--ink-500)] mt-0.5">{mashupSubtitle(bundle)}</div>}
                 <NetChip network={networkId.toUpperCase()} />
               </div>
