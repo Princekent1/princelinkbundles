@@ -1,5 +1,5 @@
 import { OrderModel } from "./models/order";
-import { checkTransaction } from "./datamart"
+import { checkTransaction } from "./datamart";
 import { createLogger } from "./logger";
 import connectMongo from "./mongo";
 import mongoose from "mongoose";
@@ -20,17 +20,27 @@ export async function syncJaybartOrder(orderId: mongoose.Types.ObjectId): Promis
   }
 
   if (!order.jaybartTransactionCode) {
-    log("syncJaybartOrder skipped — no transaction code orderId=%s", orderId);
+    log("syncJaybartOrder skipped, no transaction code orderId=%s", orderId);
     return { status: order.status };
   }
 
   log("syncJaybartOrder checking txn=%s orderId=%s", order.jaybartTransactionCode, orderId);
 
   const txn = await checkTransaction(order.jaybartTransactionCode);
-const itemStatus = txn.status;
-  log("syncJaybartOrder jaybartStatus=%s orderId=%s", itemStatus, orderId);
+  log("syncJaybartOrder datamartResponse=%s", JSON.stringify(txn));
 
-  if (itemStatus === "DELIVERED") {
+  const rawStatus =
+    txn?.data?.status ??
+    txn?.data?.orderStatus ??
+    txn?.data?.deliveryStatus ??
+    txn?.orderStatus ??
+    txn?.deliveryStatus ??
+    (txn?.status !== "success" ? txn?.status : null);
+
+  const itemStatus = String(rawStatus ?? "").toUpperCase();
+  log("syncJaybartOrder datamartStatus=%s orderId=%s", itemStatus, orderId);
+
+  if (["DELIVERED", "COMPLETED", "SUCCESSFUL", "SUCCESS"].includes(itemStatus)) {
     await OrderModel.updateOne(
       { _id: orderId },
       { status: "completed", completedAt: new Date(), jaybartError: null }
@@ -38,10 +48,10 @@ const itemStatus = txn.status;
     return { status: "completed" };
   }
 
-  if (itemStatus === "FAILED" || itemStatus === "CANCELLED") {
+  if (["FAILED", "CANCELLED", "CANCELED", "REJECTED"].includes(itemStatus)) {
     await OrderModel.updateOne(
       { _id: orderId },
-      { status: "failed", failedAt: new Date(), jaybartError: `Jaybart: ${itemStatus}` }
+      { status: "failed", failedAt: new Date(), jaybartError: `Datamart: ${itemStatus}` }
     );
     return { status: "failed" };
   }
