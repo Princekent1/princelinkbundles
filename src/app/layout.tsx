@@ -21,9 +21,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Prince K Ventures — Data bundles for Ghana",
-  description: "Buy MTN, Telecel and AirtelTigo data bundles for any number in Ghana. No account needed. Secure Paystack checkout. Data delivered in minutes.",
-  metadataBase: new URL("https://princekventures.com"),
+  title: "Princelink Bundles | Prince K Ventures - Data Bundles Ghana",
+  description: "Princelink Bundles by Prince K Ventures. Buy cheap MTN, Mashup, Telecel and AirtelTigo data bundles in Ghana. No account needed. Secure Paystack checkout. Data delivered in minutes.",
+  keywords: ["princelink", "princelink bundles", "prince k ventures", "data bundles ghana", "buy MTN data", "mashup bundles", "telecel data", "airteltigo data"],
+  metadataBase: new URL("https://princelinkbundles.com"),
+  alternates: { canonical: "https://princelinkbundles.com" },
+  robots: { index: true, follow: true },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -34,18 +37,18 @@ export const metadata: Metadata = {
     apple: { url: "/apple-touch-icon.png", sizes: "512x512" },
   },
   openGraph: {
-    title: "Prince K Ventures",
-    description: "MTN, Telecel and AirtelTigo bundles. No account. 60-second checkout.",
-    url: "https://princekventures.com",
-    siteName: "Prince K Ventures",
-    images: [{ url: "/og-image.png", width: 1024, height: 1024, alt: "Prince K Ventures" }],
+    title: "Princelink Bundles | Prince K Ventures",
+    description: "Buy MTN, Mashup, Telecel and AirtelTigo bundles in Ghana. No account. 60-second checkout.",
+    url: "https://princelinkbundles.com",
+    siteName: "Princelink Bundles",
+    images: [{ url: "/og-image.png", width: 1024, height: 1024, alt: "Princelink Bundles" }],
     locale: "en_GH",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prince K Ventures",
-    description: "MTN, Telecel and AirtelTigo bundles. No account. 60-second checkout.",
+    title: "Princelink Bundles | Prince K Ventures",
+    description: "Buy MTN, Mashup, Telecel and AirtelTigo bundles in Ghana. No account. 60-second checkout.",
     images: ["/og-image.png"],
   },
 };
