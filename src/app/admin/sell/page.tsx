@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 
-type Bundle = { _id: string; network: string; name: string; priceGhs: number; volumeMb: number };
+type Bundle = { _id: string; network: string; name: string; priceGhs: number; providerCostGhs?: number; costGhs?: number };
 const NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"];
+const cost = (b?: Bundle) => b?.providerCostGhs ?? b?.costGhs ?? 0;
 
 export default function SellPage() {
   const [bundles, setBundles] = useState<Bundle[]>([]);
@@ -21,7 +22,7 @@ export default function SellPage() {
   const selected = bundles.find(b => b._id === bundleId);
 
   useEffect(() => {
-    if (list[0]) { setBundleId(list[0]._id); setAmount(String(list[0].priceGhs / 100)); }
+    if (list[0]) { setBundleId(list[0]._id); setAmount(String(cost(list[0]) / 100)); }
   }, [network, bundles]);
 
   async function sell() {
@@ -47,9 +48,10 @@ export default function SellPage() {
         ))}
       </div>
       <label>Bundle</label>
-      <select value={bundleId} onChange={e => { setBundleId(e.target.value); const b = bundles.find(x => x._id === e.target.value); if (b) setAmount(String(b.priceGhs / 100)); }} style={{ width: "100%", padding: 12, margin: "6px 0 12px", border: "1px solid #ccc", borderRadius: 8 }}>
-        {list.map(b => <option key={b._id} value={b._id}>{b.name} - GHS {(b.priceGhs / 100).toFixed(2)}</option>)}
+      <select value={bundleId} onChange={e => { setBundleId(e.target.value); const b = bundles.find(x => x._id === e.target.value); if (b) setAmount(String(cost(b) / 100)); }} style={{ width: "100%", padding: 12, margin: "6px 0 12px", border: "1px solid #ccc", borderRadius: 8 }}>
+        {list.map(b => <option key={b._id} value={b._id}>{b.name} - GHS {(cost(b) / 100).toFixed(2)}</option>)}
       </select>
+      {selected && <p style={{ marginBottom: 12 }}>Provider price: <b>GHS {(cost(selected) / 100).toFixed(2)}</b></p>}
       <label>Customer number</label>
       <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="0241234567" inputMode="tel" style={{ width: "100%", padding: 12, margin: "6px 0 12px", border: "1px solid #ccc", borderRadius: 8 }} />
       <label>Amount paid (GHS)</label>
