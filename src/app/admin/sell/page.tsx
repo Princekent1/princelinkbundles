@@ -1,9 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 
-type Bundle = { _id: string; network: string; name: string; priceGhs: number; providerCostGhs?: number; costGhs?: number };
+type Bundle = { _id: string; network: string; name: string; priceGhs: number; [k: string]: any };
 const NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"];
-const cost = (b?: Bundle) => b?.providerCostGhs ?? b?.costGhs ?? 0;
+const cost = (b?: Bundle) => {
+  if (!b) return 0;
+  const key = Object.keys(b).find(k => /provider|cost|wholesale/i.test(k) && typeof b[k] === "number");
+  return key ? b[key] : 0;
+};
 
 export default function SellPage() {
   const [bundles, setBundles] = useState<Bundle[]>([]);
