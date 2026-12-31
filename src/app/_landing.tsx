@@ -26,6 +26,7 @@ function fadeUp(delay: number) {
 
 const NETWORKS = [
   { id: "mtn",        label: "MTN" },
+  { id: "mashup",     label: "Mashup" },
   { id: "telecel",    label: "Telecel" },
   { id: "airteltigo", label: "AirtelTigo" },
 ];
@@ -160,7 +161,6 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
         }
       `}</style>
 
-      {/* Nav */}
       <nav
         className="w-full h-20 flex items-center sticky top-0 z-50"
         style={{ background: "rgba(250,246,238,0.85)", backdropFilter: "blur(12px)", borderBottom: "1px solid var(--ink-200)" }}
@@ -171,47 +171,24 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
           </Link>
 
           <div className="flex items-center gap-1.5">
-            <Button
-              asChild
-              variant="ghost"
-              className="hidden sm:inline-flex rounded-lg text-sm font-semibold"
-              style={{ color: "var(--ink-700)" }}
-            >
+            <Button asChild variant="ghost" className="hidden sm:inline-flex rounded-lg text-sm font-semibold" style={{ color: "var(--ink-700)" }}>
               <Link href="/order-status">Check order</Link>
             </Button>
             {false ? (
               <>
-                <Button
-                  asChild
-                  className="rounded-lg text-sm font-semibold text-white"
-                  style={{ background: "var(--brand-500)" }}
-                >
+                <Button asChild className="rounded-lg text-sm font-semibold text-white" style={{ background: "var(--brand-500)" }}>
                   <Link href={dashboardHref}>Dashboard</Link>
                 </Button>
-                <Button
-                  onClick={handleLogout}
-                  variant="ghost"
-                  className="rounded-lg text-sm font-semibold"
-                  style={{ color: "var(--ink-500)" }}
-                >
+                <Button onClick={handleLogout} variant="ghost" className="rounded-lg text-sm font-semibold" style={{ color: "var(--ink-500)" }}>
                   Sign out
                 </Button>
               </>
             ) : (
               <>
-                <Button
-                  asChild
-                  className="rounded-lg text-sm font-semibold text-white"
-                  style={{ background: "var(--brand-500)" }}
-                >
+                <Button asChild className="rounded-lg text-sm font-semibold text-white" style={{ background: "var(--brand-500)" }}>
                   <Link href="/login">Sign in</Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="hidden md:inline-flex rounded-lg text-xs font-semibold"
-                  style={{ color: "var(--ink-500)" }}
-                >
+                <Button asChild variant="ghost" className="hidden md:inline-flex rounded-lg text-xs font-semibold" style={{ color: "var(--ink-500)" }}>
                   <Link href="/admin/login">Admin</Link>
                 </Button>
               </>
@@ -220,64 +197,37 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
         </div>
       </nav>
 
-      {/* Hero */}
       <section className="py-24 relative overflow-hidden" style={{ background: "var(--ink-50)" }}>
         <div className="pk-grid absolute inset-0" />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full pointer-events-none"
-          style={{ background: "var(--brand-100)", filter: "blur(120px)" }}
-        />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full pointer-events-none" style={{ background: "var(--brand-100)", filter: "blur(120px)" }} />
 
         <div className="max-w-[1200px] mx-auto px-10 flex flex-col items-center text-center relative z-10">
           <motion.div {...fadeUp(0)}>
-            <div
-              className="inline-flex items-center px-3 py-1 rounded-full mb-8"
-              style={{ background: "var(--ink-100)", border: "1px solid var(--ink-200)" }}
-            >
-              <span
-                className="w-2 h-2 rounded-full mr-2"
-                style={{ background: "var(--ok)" }}
-              />
+            <div className="inline-flex items-center px-3 py-1 rounded-full mb-8" style={{ background: "var(--ink-100)", border: "1px solid var(--ink-200)" }}>
+              <span className="w-2 h-2 rounded-full mr-2" style={{ background: "var(--ok)" }} />
               <span className="text-xs font-semibold tracking-wide" style={{ color: "var(--ink-800)" }}>
-                Ghana · MTN · Telecel · AirtelTigo
+                Ghana · MTN · Mashup · Telecel · AirtelTigo
               </span>
             </div>
           </motion.div>
 
-          <motion.h1
-            {...fadeUp(0.1)}
-            className="text-6xl lg:text-7xl mb-8 font-bold leading-[1.1] tracking-tight"
-            style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}
-          >
+          <motion.h1 {...fadeUp(0.1)} className="text-6xl lg:text-7xl mb-8 font-bold leading-[1.1] tracking-tight" style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}>
             Data bundles,<br />
             <span className="pk-text-gradient">without the wahala.</span>
           </motion.h1>
 
-          <motion.p
-            {...fadeUp(0.22)}
-            className="text-lg max-w-lg mb-12 leading-relaxed"
-            style={{ color: "var(--ink-600)" }}
-          >
-            Buy MTN, Telecel and AirtelTigo bundles for any number in Ghana. No account. No app.
+          <motion.p {...fadeUp(0.22)} className="text-lg max-w-lg mb-12 leading-relaxed" style={{ color: "var(--ink-600)" }}>
+            Buy MTN, Mashup, Telecel and AirtelTigo bundles for any number in Ghana. No account. No app.
             Just your phone and a 60-second checkout.
           </motion.p>
 
           <motion.div {...fadeUp(0.32)} className="flex flex-wrap gap-4 mb-12 justify-center">
-            <Button
-              asChild
-              className="rounded-lg px-8 py-4 h-auto text-sm font-semibold flex items-center gap-2 text-white transition-all"
-              style={{ background: "var(--brand-500)", boxShadow: "0 8px 20px rgba(37,99,235,0.25)" }}
-            >
+            <Button asChild className="rounded-lg px-8 py-4 h-auto text-sm font-semibold flex items-center gap-2 text-white transition-all" style={{ background: "var(--brand-500)", boxShadow: "0 8px 20px rgba(37,99,235,0.25)" }}>
               <Link href="/networks">
                 Buy a bundle <Icon name="arrow-right" size={17} />
               </Link>
             </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-lg px-8 py-4 h-auto text-sm font-semibold transition-all"
-              style={{ border: "1px solid var(--ink-300)", background: "var(--ink-100)", color: "var(--ink-800)" }}
-            >
+            <Button asChild variant="ghost" className="rounded-lg px-8 py-4 h-auto text-sm font-semibold transition-all" style={{ border: "1px solid var(--ink-300)", background: "var(--ink-100)", color: "var(--ink-800)" }}>
               <Link href="/order-status">Check order status</Link>
             </Button>
           </motion.div>
@@ -289,14 +239,10 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
               ...(contactPhone ? [{ icon: "phone", value: contactPhone, label: "Call or WhatsApp", href: `tel:${contactPhone.replace(/\s/g, "")}` }] : []),
             ].map((s) => (
               <div key={s.label} className="flex items-center gap-2" style={{ color: "var(--ink-600)" }}>
-                <span style={{ color: "var(--brand-500)" }}>
-                  <Icon name={s.icon} size={20} />
-                </span>
+                <span style={{ color: "var(--brand-500)" }}><Icon name={s.icon} size={20} /></span>
                 <div className="text-xs text-left">
                   {s.href ? (
-                    <a href={s.href} className="font-bold block no-underline" style={{ lineHeight: 1.3, color: "var(--ink-900)" }}>
-                      {s.value}
-                    </a>
+                    <a href={s.href} className="font-bold block no-underline" style={{ lineHeight: 1.3, color: "var(--ink-900)" }}>{s.value}</a>
                   ) : (
                     <p className="font-bold" style={{ lineHeight: 1.3, color: "var(--ink-900)" }}>{s.value}</p>
                   )}
@@ -308,70 +254,35 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
         </div>
       </section>
 
-      {/* Quick Buy Widget */}
       <section className="py-12 relative" style={{ background: "var(--ink-50)" }}>
         <div className="pk-grid absolute inset-0" style={{ opacity: 0.5 }} />
         <div className="max-w-[1200px] mx-auto px-10 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease }}
-          >
+          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, ease }}>
             <QuickBuyWidget />
           </motion.div>
         </div>
       </section>
 
-      {/* How it works */}
       <section className="py-24" style={{ background: "#f4eee1", borderTop: "1px solid var(--ink-200)" }}>
         <div className="max-w-[1200px] mx-auto px-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55, ease }}
-            className="mb-16"
-          >
-            <p className="font-bold text-xs uppercase tracking-widest mb-4" style={{ color: "var(--brand-500)" }}>
-              How it works
-            </p>
-            <h2
-              className="text-4xl lg:text-5xl font-bold tracking-tight"
-              style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}
-            >
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.55, ease }} className="mb-16">
+            <p className="font-bold text-xs uppercase tracking-widest mb-4" style={{ color: "var(--brand-500)" }}>How it works</p>
+            <h2 className="text-4xl lg:text-5xl font-bold tracking-tight" style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}>
               Four steps. Sixty seconds.
             </h2>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
             {[
-              { n: "01", t: "Pick a network",  d: "MTN, Telecel or AirtelTigo." },
+              { n: "01", t: "Pick a network",  d: "MTN, Mashup, Telecel or AirtelTigo." },
               { n: "02", t: "Choose a bundle", d: "1 GB to 20 GB — any size."   },
               { n: "03", t: "Pay with MoMo",   d: "Secure Paystack checkout."   },
               { n: "04", t: "Get data fast",   d: "Bundle lands in minutes."    },
             ].map((s, i) => (
-              <motion.div
-                key={s.n}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.5, delay: i * 0.08, ease }}
-                className="space-y-4"
-              >
-                <div
-                  className="w-12 h-12 rounded-lg flex items-center justify-center font-bold"
-                  style={{ background: "var(--brand-100)", color: "var(--brand-500)" }}
-                >
-                  {s.n}
-                </div>
+              <motion.div key={s.n} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.5, delay: i * 0.08, ease }} className="space-y-4">
+                <div className="w-12 h-12 rounded-lg flex items-center justify-center font-bold" style={{ background: "var(--brand-100)", color: "var(--brand-500)" }}>{s.n}</div>
                 <div>
-                  <p
-                    className="font-bold mb-1"
-                    style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}
-                  >
-                    {s.t}
-                  </p>
+                  <p className="font-bold mb-1" style={{ fontFamily: "var(--font-space-grotesk), sans-serif", color: "var(--ink-900)" }}>{s.t}</p>
                   <p className="text-sm" style={{ color: "var(--ink-500)" }}>{s.d}</p>
                 </div>
               </motion.div>
@@ -380,32 +291,20 @@ export function LandingPage({ user }: { user: TokenPayload | null }) {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="w-full py-12" style={{ background: "var(--ink-50)", borderTop: "1px solid var(--ink-200)" }}>
         <div className="max-w-[1200px] mx-auto px-10 flex flex-col sm:flex-row justify-between items-center gap-8">
-          <p className="text-xs" style={{ color: "var(--ink-500)" }}>
-            © 2026 Prince K Ventures. All rights reserved. Accra, Ghana.
-          </p>
+          <p className="text-xs" style={{ color: "var(--ink-500)" }}>© 2026 Prince K Ventures. All rights reserved. Accra, Ghana.</p>
           <nav className="flex flex-wrap justify-center gap-6 text-xs" style={{ color: "var(--ink-600)" }}>
             <Link href="/terms" className="no-underline transition-colors hover:text-[var(--brand-500)]">Terms & Conditions</Link>
             <Link href="/privacy" className="no-underline transition-colors hover:text-[var(--brand-500)]">Privacy Policy</Link>
             <Link href="/refund-policy" className="no-underline transition-colors hover:text-[var(--brand-500)]">Refund Policy</Link>
             <Link href="/faq" className="no-underline transition-colors hover:text-[var(--brand-500)]">FAQs</Link>
-            <a
-              href="mailto:Princelinkbundles@gmail.com"
-              className="font-bold no-underline transition-colors hover:text-[var(--brand-500)]"
-              style={{ color: "var(--ink-800)" }}
-            >
-              Princelinkbundles@gmail.com
-            </a>
+            <a href="mailto:Princelinkbundles@gmail.com" className="font-bold no-underline transition-colors hover:text-[var(--brand-500)]" style={{ color: "var(--ink-800)" }}>Princelinkbundles@gmail.com</a>
           </nav>
         </div>
       </footer>
 
-      <AnnouncementsCarousel
-        queryKey={getPublicAnnouncements.key}
-        queryFn={getPublicAnnouncements.fn}
-      />
+      <AnnouncementsCarousel queryKey={getPublicAnnouncements.key} queryFn={getPublicAnnouncements.fn} />
     </div>
   );
 }
