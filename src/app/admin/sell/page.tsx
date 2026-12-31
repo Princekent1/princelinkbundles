@@ -5,8 +5,9 @@ type Bundle = { _id: string; network: string; name: string; priceGhs: number; [k
 const NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"];
 const cost = (b?: Bundle) => {
   if (!b) return 0;
-  const key = Object.keys(b).find(k => /provider|cost|wholesale/i.test(k) && typeof b[k] === "number");
-  return key ? b[key] : 0;
+  const keys = Object.keys(b).filter(k => typeof b[k] === "number" && !/fee|markup|commission/i.test(k));
+  const key = keys.find(k => /cost/i.test(k)) ?? keys.find(k => /provider.*price|wholesale/i.test(k));
+  return key ? (b[key] < 50 ? b[key] * 100 : b[key]) : 0;
 };
 
 export default function SellPage() {
@@ -22,7 +23,7 @@ export default function SellPage() {
     fetch("/api/v1/admin/bundles").then(r => r.json()).then(d => setBundles(d.bundles ?? []));
   }, []);
 
-  const list = useMemo(() => bundles.filter(b => b.network === network), [bundles, network]);
+  const list = useMemo(() => bundles.filter(b => b.network === network).sort((a, b) => (a.volumeMb ?? parseFloat(a.name)) - (b.volumeMb ?? parseFloat(b.name))), [bundles, network]);
   const selected = bundles.find(b => b._id === bundleId);
 
   useEffect(() => {
