@@ -3,14 +3,14 @@ import mongoose from "mongoose";
 export type Order = {
   reference: string;
   placedBy?: mongoose.Types.ObjectId | null;
-  paymentMethod: "paystack" | "wallet" | "floatvault";
+  paymentMethod: "paystack" | "wallet" | "floatvault" | "manual";
   customerPhone: string;
   customerEmail?: string | null;
   bundleId: mongoose.Types.ObjectId;
   bundleNameSnapshot: string;
   networkSnapshot: "mtn" | "mashup" | "telecel" | "airteltigo";
-  amountGhs: number; // pesewas
-  priceType?: "public" | "vendor"; // which pricing tier was applied
+  amountGhs: number;
+  priceType?: "public" | "vendor";
   processingFeeGhs?: number;
   totalPaidGhs?: number;
   processingFeeRateBps?: number;
@@ -19,7 +19,7 @@ export type Order = {
   paystackReference?: string | null;
   floatvaultReference?: string | null;
   floatvaultCheckoutUrl?: string | null;
-  floatvaultAmountGhs?: number | null; // pesewas the customer was actually charged
+  floatvaultAmountGhs?: number | null;
   jaybartTransactionCode?: string | null;
   jaybartError?: string | null;
   paidAt?: Date | null;
@@ -39,13 +39,13 @@ const schema = new mongoose.Schema<Order>(
   {
     reference: { type: String, required: true, unique: true },
     placedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-    paymentMethod: { type: String, enum: ["paystack", "wallet", "floatvault"], required: true },
+    paymentMethod: { type: String, enum: ["paystack", "wallet", "floatvault", "manual"], required: true },
     customerPhone: { type: String, required: true },
     customerEmail: { type: String, default: null },
     bundleId: { type: mongoose.Schema.Types.ObjectId, ref: "Bundle", required: true },
     bundleNameSnapshot: { type: String, required: true },
     networkSnapshot: { type: String, enum: ["mtn", "mashup", "telecel", "airteltigo"], required: true },
-    amountGhs: { type: Number, required: true }, // pesewas
+    amountGhs: { type: Number, required: true },
     priceType: { type: String, enum: ["public", "vendor"], default: null },
     processingFeeGhs: { type: Number, default: 0 },
     totalPaidGhs: { type: Number, default: undefined },
