@@ -49,12 +49,15 @@ export default function AdminSettingsPage() {
   const [contactPhone, setContactPhone] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [signupFeeGhs, setSignupFeeGhs] = useState("");
-
+  const [publicMarkup, setPublicMarkup] = useState("20");
+  const [vendorMarkup, setVendorMarkup] = useState("10");
   useEffect(() => {
     if (fulfillment) {
       setContactPhone(fulfillment.contactPhone ?? "");
       setWhatsappUrl(fulfillment.whatsappCommunityUrl ?? "");
       setSignupFeeGhs(String((fulfillment.vendorSignupFeeGhs ?? 0) / 100));
+            setPublicMarkup(String((fulfillment as any).publicMarkupPercent ?? 20));
+      setVendorMarkup(String((fulfillment as any).vendorMarkupPercent ?? 10));
     }
   }, [fulfillment]);
 
@@ -102,7 +105,24 @@ export default function AdminSettingsPage() {
     onError: (err: { message: string }) => toast.error(err.message ?? "Failed to save"),
   });
 
-  function handlePasswordSubmit(e: React.FormEvent) {
+    const { mutate: applyPricing, isPending: applyingPricing } = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/v1/admin/bundles/apply-pricing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publicMarkupPercent: parseFloat(publicMarkup), vendorMarkupPercent: parseFloat(vendorMarkup) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message ?? "Failed to apply pricing");
+      return data;
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: getFulfillmentSettings.key });
+      toast.success(`Prices updated: ${data.updated} bundles, ${data.skipped} skipped`);
+    },
+    onError: (err: { message: string }) => toast.error(err.message ?? "Failed to apply pricing"),
+  });
+function handlePasswordSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       toast.error("New passwords do not match");
@@ -120,6 +140,23 @@ export default function AdminSettingsPage() {
         </div>
 
         <Card className="p-4 md:p-6 gap-0 rounded-2xl border-[var(--ink-200)] mb-5">
+  <div className="font-bold text-[15px] mb-1">Bundle pricing</div>
+  <p className="text-[13px] text-[var(--ink-500)] mb-5 mt-1">Markup on provider cost. Apply updates all bundle prices, rounded up to nearest GHS 0.10.</p>
+  <div className="flex flex-wrap gap-2.5 items-end">
+    <div className="flex-1 min-w-[120px] flex flex-col gap-1.5">
+      <Label className="text-[13px] font-semibold">Public markup %</Label>
+      <Input type="number" value={publicMarkup} onChange={e => setPublicMarkup(e.target.value)} placeholder="20" />
+    </div>
+    <div className="flex-1 min-w-[120px] flex flex-col gap-1.5">
+      <Label className="text-[13px] font-semibold">Vendor markup %</Label>
+      <Input type="number" value={vendorMarkup} onChange={e => setVendorMarkup(e.target.value)} placeholder="10" />
+    </div>
+    <Button onClick={() => applyPricing()} disabled={applyingPricing || publicMarkup === "" || vendorMarkup === ""} className="rounded-full px-6 py-3.5 h-auto text-sm font-semibold bg-[var(--brand-500)] hover:bg-[var(--brand-600)] shadow-none disabled:opacity-50">
+      {applyingPricing ? "Applying…" : "Apply to all bundles"}
+    </Button>
+  </div>
+</Card>
+<Card className="p-4 md:p-6 gap-0 rounded-2xl border-[var(--ink-200)] mb-5">
           <div className="flex items-center justify-between mb-1">
             <div className="font-bold text-[15px]">Fulfillment</div>
             <div className="flex flex-wrap items-center gap-2">
