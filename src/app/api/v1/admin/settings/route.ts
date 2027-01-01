@@ -50,6 +50,8 @@ export const GET = async () => {
       disabledNetworks: s?.disabledNetworks ?? [],
       requireVendorSignupFee: s?.requireVendorSignupFee ?? false,
       vendorSignupFeeGhs: s?.vendorSignupFeeGhs ?? 0,
+      publicMarkupPercent: s?.publicMarkupPercent ?? 20,
+      vendorMarkupPercent: s?.vendorMarkupPercent ?? 10,
       paystackFeeRateBps: PAYSTACK_FEE_RATE_BPS,
       jaybartBalance: b,
       datamartBalance: d,
@@ -75,70 +77,4 @@ export const PATCH = async (req: Request) => {
     }
     if (body.paymentMode !== undefined) {
       if (body.paymentMode !== "paystack" && body.paymentMode !== "floatvault") {
-        return createErrorResponse("ValidationError", "paymentMode must be paystack or floatvault");
-      }
-      update.paymentMode = body.paymentMode;
-    }
-    if (body.fulfillmentProvider !== undefined) {
-      if (body.fulfillmentProvider !== "auto" && body.fulfillmentProvider !== "jaybart" && body.fulfillmentProvider !== "datamart") {
-        return createErrorResponse("ValidationError", "fulfillmentProvider must be auto, jaybart or datamart");
-      }
-      update.fulfillmentProvider = body.fulfillmentProvider;
-    }
-    if (typeof body.contactPhone === "string") update.contactPhone = body.contactPhone.trim();
-    if (typeof body.whatsappCommunityUrl === "string") update.whatsappCommunityUrl = body.whatsappCommunityUrl.trim();
-    if (typeof body.requireVendorSignupFee === "boolean") update.requireVendorSignupFee = body.requireVendorSignupFee;
-    if (typeof body.vendorSignupFeeGhs === "number" && Number.isInteger(body.vendorSignupFeeGhs) && body.vendorSignupFeeGhs >= 0) {
-      update.vendorSignupFeeGhs = body.vendorSignupFeeGhs;
-    }
-    if (Array.isArray(body.disabledNetworks)) {
-      const VALID_NETWORKS = ["mtn", "mashup", "telecel", "airteltigo"];
-      update.disabledNetworks = body.disabledNetworks.filter(
-        (n: unknown) => typeof n === "string" && VALID_NETWORKS.includes(n)
-      );
-    }
-
-    if (!Object.keys(update).length) {
-      return Response.json({ message: "Nothing to update" }, { status: 400 });
-    }
-
-    await connectMongo();
-
-    const current = await SettingsModel.findOne().lean();
-    const effectiveMode = (update.paymentMode as string | undefined) ?? current?.paymentMode ?? "paystack";
-    const effectivePassFees = (update.passPaystackFeesToCustomers as boolean | undefined) ?? current?.passPaystackFeesToCustomers ?? false;
-    if (effectiveMode === "floatvault" && (update.paymentMode === "floatvault" || update.passPaystackFeesToCustomers === true)) {
-      const policy = await getFloatVaultFeePolicy();
-      if (!policy) {
-        return createErrorResponse("ValidationError", "FloatVault can't be reached with the configured API URL and key, so it can't be switched on yet");
-      }
-      if (effectivePassFees && policy.feePayer === "customer") {
-        return createErrorResponse(
-          "ValidationError",
-          "This would double charge fees: FloatVault is already set to charge the customer's fees. Turn off \"Pass fees to customers\" here, or change the fee payer on the FloatVault app."
-        );
-      }
-    }
-
-    const settings = await SettingsModel.findOneAndUpdate(
-      {},
-      { $set: update },
-      { upsert: true, new: true }
-    ).lean();
-
-    return Response.json({
-      paymentMode: settings!.paymentMode ?? "paystack",
-      autoSendVendors: settings!.autoSendVendors,
-      autoSendGuests: settings!.autoSendGuests,
-      autoApproveVendors: settings!.autoApproveVendors,
-      passPaystackFeesToCustomers: settings!.passPaystackFeesToCustomers ?? false,
-      contactPhone: settings!.contactPhone ?? "",
-      whatsappCommunityUrl: settings!.whatsappCommunityUrl ?? "",
-      disabledNetworks: settings!.disabledNetworks ?? [],
-      requireVendorSignupFee: settings!.requireVendorSignupFee ?? false,
-      vendorSignupFeeGhs: settings!.vendorSignupFeeGhs ?? 0,
-    });
-  } catch {
-    return createErrorResponse("SomethingWentWrong");
-  }
-};
+        return
