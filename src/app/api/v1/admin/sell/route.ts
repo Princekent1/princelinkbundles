@@ -29,7 +29,14 @@ export const POST = async (req: Request) => {
       totalPaidGhs: amount, priceType: "public",
       status: "paid", paidAt: new Date(),
     });
-    await tryAutoSend(order._id.toString(), phone, bundle.jaybartPackageId, bundle.network, bundle.volumeMb / 1024);
+        await tryAutoSend(
+      order._id.toString(),
+      phone,
+      bundle.jaybartPackageId,
+      bundle.network,
+      bundle.volumeMb / 1024,
+      bundle.jaybartPackageId ? "jaybart" : "datamart"
+    );
     await OrderModel.updateOne({ _id: order._id, status: "processing" as any }, { status: "fulfilling" });
     const fresh: any = await OrderModel.findById(order._id).lean();
     return Response.json({ reference: fresh.reference, status: fresh.status, error: fresh.jaybartError ?? null, customerPhone: fresh.customerPhone, bundleName: fresh.bundleNameSnapshot, network: fresh.networkSnapshot, amountGhs: fresh.amountGhs });
