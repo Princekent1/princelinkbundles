@@ -87,12 +87,9 @@ export async function tryAutoSend(
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (/insufficient|balance|fund|wallet|low/i.test(msg)) {
-          log("tryAutoSend no funds orderId=%s provider=%s", orderId, p);
-          errors.push(`${p}: ${msg}`);
-          continue;
-        }
-        throw err;
+        log("tryAutoSend provider error orderId=%s provider=%s msg=%s", orderId, p, msg);
+        errors.push(`${p}: ${msg}`);
+        continue;
       }
 
       if (result.success) {
