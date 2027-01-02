@@ -34,7 +34,14 @@ export async function settleOrderPaid(reference: string, providerFields: Record<
 
   if (shouldAutoSend) {
     const bundle = order.bundleId as (Bundle & { _id: mongoose.Types.ObjectId }) | null;
-    await tryAutoSend(order._id, order.customerPhone, bundle?.jaybartPackageId);
+          await tryAutoSend(
+        order._id.toString(),
+        order.customerPhone,
+        bundle?.jaybartPackageId,
+        bundle?.network,
+        bundle ? bundle.volumeMb / 1024 : null,
+        bundle?.jaybartPackageId ? "jaybart" : "datamart"
+      );
   }
   return order;
 }
