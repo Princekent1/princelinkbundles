@@ -70,7 +70,6 @@ export const POST = async (req: Request) => {
       processed = true;
     } catch (err) {
       log("charge.success handler error reference=%s err=%o", reference, err)
-      // leave processed: false so the event can be identified and retried manually
     }
   } else if (payload.event === "charge.failed") {
     const reference = String(payload.data.reference);
@@ -84,7 +83,6 @@ export const POST = async (req: Request) => {
       processed = true;
     } catch (err) {
       log("charge.failed handler error reference=%s err=%o", reference, err)
-      // leave processed: false
     }
   } else {
     log("unhandled event type=%s — marking processed", payload.event)
@@ -108,7 +106,7 @@ async function handleOrderSuccess(reference: string, paystackAmountGhs: number |
       ...(paystackAmountGhs !== null ? { paystackAmountGhs } : {}),
     },
     { new: true }
-  ).populate<{ bundleId: Bundle & { _id: mongoose.Types.ObjectId } }>({ path: "bundleId", model: BundleModel, select: "jaybartPackageId" });
+  ).populate<{ bundleId: Bundle & { _id: mongoose.Types.ObjectId } }>({ path: "bundleId", model: BundleModel, select: "jaybartPackageId network volumeMb" });
 
   if (!order) {
     log("handleOrderSuccess order not found or not pending_payment reference=%s", reference)
@@ -123,14 +121,14 @@ async function handleOrderSuccess(reference: string, paystackAmountGhs: number |
   if (!shouldAutoSend) return;
 
   const bundle = order.bundleId as (Bundle & { _id: mongoose.Types.ObjectId }) | null;
-      await tryAutoSend(
-      order._id.toString(),
-      order.customerPhone,
-      bundle?.jaybartPackageId,
-      bundle?.network,
-      bundle ? bundle.volumeMb / 1024 : null,
-      bundle?.jaybartPackageId ? "jaybart" : "datamart"
-    );
+  await tryAutoSend(
+    order._id.toString(),
+    order.customerPhone,
+    bundle?.jaybartPackageId,
+    bundle?.network,
+    bundle?.volumeMb ? bundle.volumeMb / 1024 : null,
+    bundle?.jaybartPackageId ? "jaybart" : "datamart"
+  );
 }
 
 async function handleTopupFailed(reference: string) {
