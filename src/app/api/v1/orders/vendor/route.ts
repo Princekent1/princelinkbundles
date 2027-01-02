@@ -113,7 +113,14 @@ export const POST = async (req: Request) => {
 
     if (settings.autoSendVendors) {
       log("autoSendVendors enabled — calling tryAutoSend reference=%s", order.reference)
-      await tryAutoSend(order._id, order.customerPhone, bundle.jaybartPackageId);
+            await tryAutoSend(
+        order._id.toString(),
+        order.customerPhone,
+        bundle.jaybartPackageId,
+        bundle.network,
+        bundle.volumeMb / 1024,
+        bundle.jaybartPackageId ? "jaybart" : "datamart"
+      );
     }
 
     return Response.json(
