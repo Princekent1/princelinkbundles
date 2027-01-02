@@ -46,7 +46,6 @@ export async function tryAutoSend(
   capacityGb?: number | null,
   bundleProvider?: Provider | null
 ): Promise<boolean> {
-  // Atomic claim: only one caller fit send this order
   const claimed = await OrderModel.findOneAndUpdate(
     { _id: orderId, status: "paid", sentToProvider: { $ne: true } },
     { $set: { status: "processing", sentToProvider: true, jaybartError: null } },
@@ -63,9 +62,6 @@ export async function tryAutoSend(
     const settings = await getSettings();
     const provider = settings.fulfillmentProvider;
 
-    // jaybart mode: all to Jaybart first
-    // datamart mode: all to DataMart first
-    // auto mode: bundle provider decide
     const first: Provider =
       provider === "jaybart"
         ? "jaybart"
@@ -94,9 +90,9 @@ export async function tryAutoSend(
         if (/insufficient|balance|fund|wallet|low/i.test(msg)) {
           log("tryAutoSend no funds orderId=%s provider=%s", orderId, p);
           errors.push(`${p}: ${msg}`);
-          continue; // try fallback provider
+          continue;
         }
-        throw err; // timeout/unknown: no fallback, avoid double-send
+        throw err;
       }
 
       if (result.success) {
@@ -105,7 +101,7 @@ export async function tryAutoSend(
           { _id: orderId, status: "processing", sentToProvider: true },
           {
             $set: {
-              status: "processing",
+              status: "fulfilling",
               jaybartTransactionCode: result.transaction_code ?? null,
               jaybartError: errors.length ? `Fallback used: ${errors.join(" | ")}` : null,
             },
@@ -116,7 +112,7 @@ export async function tryAutoSend(
 
       const msg = `${p}: ${result.message ?? "Provider rejected"}`;
       log("tryAutoSend rejected orderId=%s %s", orderId, msg);
-      errors.push(msg); // explicit rejection: try fallback
+      errors.push(msg);
     }
 
     throw new Error(errors.join(" | ") || "All providers failed");
@@ -124,7 +120,6 @@ export async function tryAutoSend(
     const message = err instanceof Error ? err.message : "Auto-send error";
     log("tryAutoSend failed orderId=%s message=%s", orderId, message);
 
-    // Both fail: remain paid for manual work
     await OrderModel.updateOne(
       { _id: orderId, status: "processing", sentToProvider: true },
       { $set: { status: "paid", sentToProvider: false, jaybartError: message } }
