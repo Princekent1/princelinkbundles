@@ -34,8 +34,8 @@ export async function syncJaybartOrder(orderId: mongoose.Types.ObjectId): Promis
     .lean();
 
   const syncable =
-    order?.status === "processing" ||
     order?.status === "fulfilling" ||
+    order?.status === "processing" ||
     (order?.status === "failed" && !!order.jaybartTransactionCode);
 
   if (!order || !syncable) return { status: order?.status ?? "unknown" };
@@ -84,5 +84,5 @@ export async function syncJaybartOrder(orderId: mongoose.Types.ObjectId): Promis
     return { status: "failed" };
   }
 
-  return { status: "processing" };
+  return { status: "fulfilling" };
 }
