@@ -42,7 +42,14 @@ export const POST = async (_req: Request, { params }: { params: Promise<{ id: st
       const shouldAutoSend = order.placedBy ? settings.autoSendVendors : settings.autoSendGuests;
       if (shouldAutoSend) {
         const bundle = order.bundleId as (Bundle & { _id: mongoose.Types.ObjectId }) | null;
-        await tryAutoSend(order._id, order.customerPhone, bundle?.jaybartPackageId);
+                await tryAutoSend(
+          order._id.toString(),
+          order.customerPhone,
+          bundle?.jaybartPackageId,
+          bundle?.network,
+          bundle ? bundle.volumeMb / 1024 : null,
+          bundle?.jaybartPackageId ? "jaybart" : "datamart"
+        );
       }
 
       return Response.json({ verified: true, status: "paid" });
