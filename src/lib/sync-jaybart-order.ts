@@ -1,87 +1,129 @@
 import { OrderModel } from "./models/order";
-import { checkTransaction as checkDatamart } from "./datamart";
-import { checkTransaction as checkJaybart } from "./jaybart";
-import { createLogger } from "./logger";
-import connectMongo from "./mongo";
-import mongoose from "mongoose";
+import { getSettings } from "./models/settings";
+import { sendBundle as sendDataMart } from "./datamart";
+import { sendBundle as sendJaybart, fetchPackages } from "./jaybart";
 
-const log = createLogger("sync-order");
-
-const DONE = ["DELIVERED", "COMPLETED", "SUCCESSFUL", "SUCCESS"];
-const BAD = ["FAILED", "CANCELLED", "CANCELED", "REJECTED"];
-
-function datamartStatus(txn: any): string {
-  const raw =
-    txn?.data?.status ??
-    txn?.data?.orderStatus ??
-    txn?.data?.deliveryStatus ??
-    txn?.orderStatus ??
-    txn?.deliveryStatus ??
-    (txn?.status !== "success" ? txn?.status : null);
-  return String(raw ?? "").toUpperCase();
+function log(...args: unknown[]) {
+  console.log("[auto-send]", ...args);
 }
 
-function jaybartStatus(txn: any): string {
-  const raw = txn?.order_items?.[0]?.status ?? txn?.data?.order_items?.[0]?.status ?? null;
-  return String(raw ?? "").toUpperCase();
+type Provider = "jaybart" | "datamart";
+type ProviderResult = {
+  success: boolean;
+  transaction_code?: string | null;
+  message?: string | null;
+};
+
+async function resolveJaybartPackageId(
+  jaybartPackageId: number | null | undefined,
+  network?: string | null,
+  capacityGb?: number | null
+): Promise<number> {
+  if (jaybartPackageId) return jaybartPackageId;
+  if (!capacityGb || capacityGb <= 0) throw new Error("Missing bundle capacity");
+
+  const net = (network ?? "").toLowerCase();
+  const pkgs = await fetchPackages();
+  const pkg = pkgs.find((p) => {
+    const n = p.network.toLowerCase();
+    let netOk = false;
+    if (net === "mashup") netOk = n.includes("mash");
+    else if (net === "mtn") netOk = n.includes("mtn") && !n.includes("mash");
+    else if (net === "telecel") netOk = n.includes("telecel") || n.includes("vodafone");
+    else if (net === "airteltigo" || net === "at") netOk = n.includes("airtel") || n.includes("tigo");
+    return netOk && Math.round(parseFloat(p.volumeGB) * 1024) === Math.round(capacityGb * 1024);
+  });
+
+  if (!pkg) throw new Error(`No Jaybart package for ${network} ${capacityGb}GB`);
+  return Number(pkg.id);
 }
 
-export async function syncJaybartOrder(orderId: mongoose.Types.ObjectId): Promise<{ status: string }> {
-  await connectMongo();
+export async function tryAutoSend(
+  orderId: string,
+  recipientMsisdn: string,
+  jaybartPackageId: number | null | undefined,
+  network?: string | null,
+  capacityGb?: number | null,
+  bundleProvider?: Provider | null
+): Promise<boolean> {
+  const claimed = await OrderModel.findOneAndUpdate(
+    { _id: orderId, status: "paid", sentToProvider: { $ne: true } },
+    { $set: { status: "processing", sentToProvider: true, jaybartError: null } },
+    { new: true }
+  );
+  if (!claimed) {
+    log("tryAutoSend skipped, already claimed/finished orderId=%s", orderId);
+    return false;
+  }
 
-  const order = await OrderModel.findById(orderId)
-    .select("status jaybartTransactionCode networkSnapshot")
-    .lean();
+  const errors: string[] = [];
 
-  const syncable =
-    order?.status === "fulfilling" ||
-    (order?.status === "failed" && !!order.jaybartTransactionCode);
+  try {
+    const settings = await getSettings();
+    const provider = settings.fulfillmentProvider;
 
-  if (!order || !syncable) return { status: order?.status ?? "unknown" };
-  if (!order.jaybartTransactionCode) return { status: order.status };
+    const first: Provider =
+      provider === "jaybart"
+        ? "jaybart"
+        : provider === "datamart"
+          ? "datamart"
+          : bundleProvider ?? (jaybartPackageId ? "jaybart" : "datamart");
 
-  const code = order.jaybartTransactionCode;
-  const isDatamart = order.networkSnapshot === "mashup" || code.toUpperCase().startsWith("DM-");
+    const order: Provider[] =
+      first === "jaybart" ? ["jaybart", "datamart"] : ["datamart", "jaybart"];
 
-  let itemStatus = "";
-  let provider = "";
+    log("tryAutoSend orderId=%s mode=%s first=%s", orderId, provider, first);
 
-  if (isDatamart) {
-    provider = "Datamart";
-    const txn = await checkDatamart(code);
-    log("sync datamartResponse=%s", JSON.stringify(txn));
-    itemStatus = datamartStatus(txn);
-  } else {
-    provider = "Jaybart";
-    const txn: any = await checkJaybart(code).catch(() => null);
-    log("sync jaybartResponse=%s", JSON.stringify(txn));
-    itemStatus = jaybartStatus(txn);
+    for (const p of order) {
+      let result: ProviderResult;
 
-    if (!itemStatus) {
-      provider = "Datamart";
-      const txn2 = await checkDatamart(code);
-      log("sync datamartResponse=%s", JSON.stringify(txn2));
-      itemStatus = datamartStatus(txn2);
+      try {
+        if (p === "jaybart") {
+          const pkgId = await resolveJaybartPackageId(jaybartPackageId, network, capacityGb);
+          result = await sendJaybart(recipientMsisdn, pkgId);
+        } else {
+          if (!network || !capacityGb) throw new Error("Missing network/capacity for DataMart");
+          result = await sendDataMart(recipientMsisdn, network, capacityGb);
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/insufficient|balance|fund|wallet|low/i.test(msg)) {
+          log("tryAutoSend no funds orderId=%s provider=%s", orderId, p);
+          errors.push(`${p}: ${msg}`);
+          continue;
+        }
+        throw err;
+      }
+
+      if (result.success) {
+        log("tryAutoSend success orderId=%s provider=%s txn=%s", orderId, p, result.transaction_code);
+        await OrderModel.updateOne(
+          { _id: orderId, status: "processing", sentToProvider: true },
+          {
+            $set: {
+              status: "fulfilling",
+              jaybartTransactionCode: result.transaction_code ?? null,
+              jaybartError: errors.length ? `Fallback used: ${errors.join(" | ")}` : null,
+            },
+          }
+        );
+        return true;
+      }
+
+      const msg = `${p}: ${result.message ?? "Provider rejected"}`;
+      log("tryAutoSend rejected orderId=%s %s", orderId, msg);
+      errors.push(msg);
     }
-  }
 
-  log("sync provider=%s status=%s orderId=%s", provider, itemStatus, orderId);
+    throw new Error(errors.join(" | ") || "All providers failed");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Auto-send error";
+    log("tryAutoSend failed orderId=%s message=%s", orderId, message);
 
-  if (DONE.includes(itemStatus)) {
     await OrderModel.updateOne(
-      { _id: orderId },
-      { status: "completed", completedAt: new Date(), jaybartError: null }
+      { _id: orderId, status: "processing", sentToProvider: true },
+      { $set: { status: "paid", sentToProvider: false, jaybartError: message } }
     );
-    return { status: "completed" };
+    return false;
   }
-
-  if (BAD.includes(itemStatus)) {
-    await OrderModel.updateOne(
-      { _id: orderId },
-      { status: "failed", failedAt: new Date(), jaybartError: `${provider}: ${itemStatus}` }
-    );
-    return { status: "failed" };
-  }
-
-  return { status: "fulfilling" };
 }
