@@ -15,7 +15,8 @@ export type Order = {
   totalPaidGhs?: number;
   processingFeeRateBps?: number;
   paystackAmountGhs?: number | null;
-  status: "pending_payment" | "paid" | "fulfilling" | "completed" | "failed" | "cancelled" | "refunded";
+  status: "pending_payment" | "paid" | "processing" | "fulfilling" | "completed" | "failed" | "cancelled" | "refunded";
+  sentToProvider?: boolean;
   paystackReference?: string | null;
   floatvaultReference?: string | null;
   floatvaultCheckoutUrl?: string | null;
@@ -53,9 +54,10 @@ const schema = new mongoose.Schema<Order>(
     paystackAmountGhs: { type: Number, default: null },
     status: {
       type: String,
-      enum: ["pending_payment", "paid", "fulfilling", "completed", "failed", "cancelled", "refunded"],
+      enum: ["pending_payment", "paid", "processing", "fulfilling", "completed", "failed", "cancelled", "refunded"],
       default: "pending_payment",
     },
+    sentToProvider: { type: Boolean, default: false },
     paystackReference: { type: String, default: null },
     floatvaultReference: { type: String, default: null },
     floatvaultCheckoutUrl: { type: String, default: null },
